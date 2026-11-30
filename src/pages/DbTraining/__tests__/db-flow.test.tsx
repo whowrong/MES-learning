@@ -12,6 +12,7 @@ import queryJson from "../../../../public/content/db-training/query.json"
 import joinJson from "../../../../public/content/db-training/join.json"
 import cleanJson from "../../../../public/content/db-training/clean.json"
 import reportJson from "../../../../public/content/db-training/report.json"
+import indexingJson from "../../../../public/content/db-training/indexing.json"
 import termsJson from "../../../../public/content/terms.json"
 
 function jsonRes(data: unknown): Response {
@@ -31,7 +32,7 @@ const record = { ...buildDefaultProgress(), id: "rec-db-1" }
 
 /** SQL → 期望结果 映射：用户敲的答案 SQL 与校验 SQL 都返回该任务的 expect（模拟真实执行） */
 const sqlResults = new Map<string, unknown[][]>()
-for (const bank of [queryJson, joinJson, cleanJson, reportJson]) {
+for (const bank of [queryJson, joinJson, cleanJson, reportJson, indexingJson]) {
   for (const t of bank.tasks) {
     sqlResults.set(t.answerSql.trim(), t.check.expect as unknown[][])
     sqlResults.set(t.check.sql.trim(), t.check.expect as unknown[][])
@@ -49,6 +50,7 @@ beforeEach(() => {
       if (url.endsWith("/content/db-training/join.json")) return jsonRes(joinJson)
       if (url.endsWith("/content/db-training/clean.json")) return jsonRes(cleanJson)
       if (url.endsWith("/content/db-training/report.json")) return jsonRes(reportJson)
+      if (url.endsWith("/content/db-training/indexing.json")) return jsonRes(indexingJson)
       if (url.endsWith("/content/terms.json")) return jsonRes(termsJson)
       if (url.endsWith("/api/dblab/connections")) return jsonRes({ ok: true, connections: [] })
       if (url.endsWith("/api/dblab/reset-builtin")) return jsonRes({ ok: true, message: "内置练习库已重置为初始状态" })
@@ -89,10 +91,10 @@ async function bootstrap() {
 }
 
 describe("数据库实操营全流程", () => {
-  it("总览四组渲染 → 进 query 组第一题", async () => {
+  it("总览五组渲染 → 进 query 组第一题", async () => {
     await bootstrap()
     expect(latest.phase).toBe("home")
-    expect(latest.homeView!.groupViews).toHaveLength(4)
+    expect(latest.homeView!.groupViews).toHaveLength(5)
     expect(screen.getByText("单表查询与业务口径")).toBeTruthy()
     expect(screen.getByText(/SQL 工作台（自由执行）/)).toBeTruthy()
 
@@ -102,6 +104,26 @@ describe("数据库实操营全流程", () => {
     expect(latest.phase).toBe("task")
     expect(screen.getByText(/月会拷问/)).toBeTruthy()
     expect(screen.getByText(/目标：/)).toBeTruthy()
+  })
+
+  it("索引组可进入并校验复合索引练习", async () => {
+    await bootstrap()
+    await act(async () => {
+      fireEvent.click(screen.getByText("索引与执行计划"))
+    })
+    expect(latest.taskView!.task.id).toBe("db-i1")
+
+    await act(async () => {
+      fireEvent.change(screen.getByLabelText("SQL 编辑区"), { target: { value: indexingJson.tasks[0].answerSql } })
+    })
+    await act(async () => {
+      fireEvent.click(screen.getByRole("button", { name: /执行（不限次数）/ }))
+    })
+    await waitFor(() => expect(latest.taskView!.execResult?.ok).toBe(true))
+    await act(async () => {
+      fireEvent.click(screen.getByRole("button", { name: /提交校验（验证库状态）/ }))
+    })
+    await waitFor(() => expect(latest.taskView!.solved).toBe(true))
   })
 
   it("query 组四题全对一次通过 → 报告 S 级并落档", async () => {

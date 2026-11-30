@@ -3,7 +3,7 @@ import type { useDbTraining } from "@/pages/DbTraining/useDbTraining"
 
 type P = ReturnType<typeof useDbTraining>
 
-/** 总览：四个任务组卡 + SQL 工作台入口（含真实数据库连接） */
+/** 总览：任务组卡 + SQL 工作台入口（含真实数据库连接） */
 export function DbHomePanel({
   view,
   onChooseGroup,

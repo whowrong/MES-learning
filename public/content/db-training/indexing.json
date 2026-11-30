@@ -1,0 +1,53 @@
+{
+  "group": "index",
+  "groupName": "索引与执行计划",
+  "brief": "从真实 EXPLAIN 结果判断全表扫描，再用复合索引验证查询计划变化；仅在可重置的内置 SQLite 练习库操作。",
+  "tasks": [
+    {
+      "id": "db-i1",
+      "title": "工单查得慢：让筛选和排序共用索引",
+      "difficulty": "进阶",
+      "minutes": 8,
+      "scene": "计划员按工单状态筛选，再按计划开工日期看待办清单。先看执行计划：内置练习库会显示 work_orders 全表扫描和临时排序；这里练的是用证据判断复合索引，不是假装这张小表能测出真实生产耗时。",
+      "goal": "先执行题面里的 EXPLAIN QUERY PLAN，记下 SCAN 和临时排序；创建 (status, plan_start) 复合索引后，再运行同一条 EXPLAIN，确认改为使用该索引且不再临时排序，最后提交校验。",
+      "starterSql": "EXPLAIN QUERY PLAN\nSELECT wo_no, plan_start\nFROM work_orders\nWHERE status = 'InProgress'\n  AND plan_start >= '2026-10-01'\nORDER BY plan_start",
+      "check": {
+        "mode": "state",
+        "sql": "SELECT COUNT(*) AS n FROM sqlite_master WHERE type = 'index' AND name = 'idx_wo_status_start'",
+        "expect": [[1]]
+      },
+      "answerSql": "CREATE INDEX IF NOT EXISTS idx_wo_status_start ON work_orders(status, plan_start)",
+      "hint": "status 是等值筛选，plan_start 是范围筛选并参与排序；试试先等值列、后范围列的复合索引。",
+      "explanation": "建索引前计划会显示 SCAN work_orders，并为 ORDER BY 建临时 B-tree；建好后应显示 SEARCH work_orders USING INDEX idx_wo_status_start。复合索引遵循左前缀：先放等值条件 status，再放范围/排序列 plan_start。练习库很小，只验证执行计划变化，不代表真实客户库一定变快；上线前还要结合数据量、查询频率和写入成本评估。",
+      "term_ids": ["sql_index"],
+      "doc": {
+        "id": "db-i1",
+        "path": "/content/labs/db-i1.md",
+        "title": "工单查得慢：让筛选和排序共用索引 · 题目文档"
+      }
+    },
+    {
+      "id": "db-i2",
+      "title": "追溯报工：用工单号缩小扫描范围",
+      "difficulty": "进阶",
+      "minutes": 8,
+      "scene": "客户追问某张工单的报工明细，页面还要按报工时间排序。work_reports 是明细表；复合索引需要先匹配工单号，再帮助按时间范围查找与排序。",
+      "goal": "先执行题面里的 EXPLAIN QUERY PLAN，观察 work_reports 的扫描方式；创建 (wo_no, report_time) 复合索引后，再运行同一条 EXPLAIN，确认计划使用该索引，最后提交校验。",
+      "starterSql": "EXPLAIN QUERY PLAN\nSELECT report_id, report_time, qty_ok\nFROM work_reports\nWHERE wo_no = 'WO20261001'\n  AND report_time >= '2026-10-01'\nORDER BY report_time",
+      "check": {
+        "mode": "state",
+        "sql": "SELECT COUNT(*) AS n FROM sqlite_master WHERE type = 'index' AND name = 'idx_reports_wo_time'",
+        "expect": [[1]]
+      },
+      "answerSql": "CREATE INDEX IF NOT EXISTS idx_reports_wo_time ON work_reports(wo_no, report_time)",
+      "hint": "先找单张工单（wo_no 等值），再限定时间并按时间排；索引列顺序要和查询条件相配。",
+      "explanation": "建好后计划应显示 SEARCH work_reports USING INDEX idx_reports_wo_time，并把 wo_no=? 与 report_time>? 用作索引查找。不要只凭索引名称或 SQL 看起来合理就判断优化成功，要复跑同一条 EXPLAIN 并比较实际计划。不同数据库的计划文字和优化器选择不同；这题只针对内置 SQLite，真实客户库应使用对应版本的 EXPLAIN 并用代表性数据验证。",
+      "term_ids": ["sql_index"],
+      "doc": {
+        "id": "db-i2",
+        "path": "/content/labs/db-i2.md",
+        "title": "追溯报工：用工单号缩小扫描范围 · 题目文档"
+      }
+    }
+  ]
+}

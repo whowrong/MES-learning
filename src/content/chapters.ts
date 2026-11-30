@@ -242,7 +242,7 @@ export interface DeliveryHistoryEntry {
 export interface DbHistoryEntry {
   /** 本地日期时间串 YYYY-MM-DD HH:mm */
   at: string
-  /** 任务组：query/join/clean/report */
+  /** 任务组：query/join/clean/report/index */
   group: string
   score: number
   total: number

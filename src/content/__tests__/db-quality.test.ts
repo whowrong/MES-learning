@@ -19,9 +19,9 @@ function banks(): Array<{ file: string; bank: DbGroupBank }> {
 }
 
 describe("数据库实操营清单 index.json", () => {
-  it("四个任务组全部登记且文件真实存在", () => {
+  it("五个任务组全部登记且文件真实存在", () => {
     const registered = indexRaw.groups.map((g) => g.group).sort()
-    expect(registered).toEqual(["clean", "join", "query", "report"])
+    expect(registered).toEqual(["clean", "index", "join", "query", "report"])
     const files = new Set(banks().map((b) => b.file))
     for (const entry of indexRaw.groups) {
       expect(files.has(entry.file), `${entry.file} 未找到`).toBe(true)
@@ -84,13 +84,13 @@ describe("数据库实操营内容红线", () => {
     })
   }
 
-  it("清洗组必须全部是 state 模式（真的动手改库），查询/关联/报表组必须全部是 result 模式", () => {
+  it("清洗与索引组用 state 模式，查询/关联/报表组用 result 模式", () => {
     for (const { bank } of banks()) {
       for (const task of bank.tasks) {
-        if (bank.group === "clean" && task.id !== "db-c4") {
-          expect(task.check.mode, `${task.id} 清洗任务应为 state 模式`).toBe("state")
+        if ((bank.group === "clean" && task.id !== "db-c4") || bank.group === "index") {
+          expect(task.check.mode, `${task.id} 应为 state 模式`).toBe("state")
         }
-        if (bank.group !== "clean") {
+        if (bank.group !== "clean" && bank.group !== "index") {
           expect(task.check.mode, `${task.id} 查询类任务应为 result 模式`).toBe("result")
         }
       }

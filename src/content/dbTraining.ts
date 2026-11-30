@@ -2,7 +2,7 @@
 // 格式契约见 .rh/pages/db-training.md 与 docs/content-format.md「数据库实操营」
 import { getBasename } from "@/lib/pb"
 
-export type DbGroupId = "query" | "join" | "clean" | "report"
+export type DbGroupId = "query" | "join" | "clean" | "report" | "index"
 
 /** 任务校验方式：
  *  - result：把用户 SQL 的执行结果与 expect 对比（查询类任务）
@@ -42,7 +42,7 @@ export interface DbIndex {
   rankTexts: Record<string, string>
 }
 
-export const DB_GROUP_ORDER: DbGroupId[] = ["query", "join", "clean", "report"]
+export const DB_GROUP_ORDER: DbGroupId[] = ["query", "join", "clean", "report", "index"]
 
 /** 数据库连接（前端视角：明文密码只在提交瞬间存在，永不回显） */
 export type DbConnType = "builtin" | "mysql" | "sqlserver" | "postgres"
