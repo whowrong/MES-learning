@@ -1,11 +1,42 @@
 /// <reference path="../pb_data/types.d.ts" />
 // Public submission endpoint with a private, owner-readable feedback collection.
 // PocketBase uses null (not an empty string) to lock normal REST API access.
+//
+// FINDINGS (2026-12-01, verified live on PocketBase 0.40.6):
+// 1. Route handlers CANNOT see file-level variables. The original POST
+//    handler kept its rate-limit state in an IIFE closure
+//    (`var lastAcceptedAt` inside `(function () { ... })()`); every request
+//    threw `ReferenceError: lastAcceptedAt is not defined` at the rate
+//    check, which sat BEFORE the try/catch, so the request died with the
+//    generic 400 "Something went wrong while processing your request." and
+//    nothing was logged or saved. A top-level `var` fails exactly the same
+//    way (proven with a probe route: `probeState is not defined`). So this
+//    file keeps NO state outside handler functions: the in-memory 2 s rate
+//    limiter was removed. Abuse protection is the honeypot field + the
+//    1–1200 character validation; the raw collection API stays locked.
+//    (If a rate limit is ever wanted again, it must be backed by the
+//    database, e.g. compare against the newest record's `created`.)
+// 2. The collection's `created` / `updated` system fields were removed from
+//    the `_collections` model during troubleshooting while their SQLite
+//    columns still existed, which made re-adding the fields fail with
+//    "duplicate column name". The orphaned columns were dropped from the
+//    table (2026-12-01) so the onBootstrap migration below can re-add the
+//    fields cleanly. The collection defines only business fields
+//    (message / page_path); the core manages the system date fields.
 
 onBootstrap(function (e) {
   e.next()
   try {
-    $app.findCollectionByNameOrId("site_feedback")
+    var existing = $app.findCollectionByNameOrId("site_feedback")
+    // 旧版集合的 created / updated 字段是在排查中途被临时移除的，这里补回，
+    // 让留言列表能按时间倒序、展示时间。缺失时补，不缺时不动。
+    if (!existing.fields.getByName("created")) {
+      existing.fields.add(new AutodateField({ name: "created", system: true, onCreate: true, onUpdate: false }))
+    }
+    if (!existing.fields.getByName("updated")) {
+      existing.fields.add(new AutodateField({ name: "updated", system: true, onCreate: true, onUpdate: true }))
+    }
+    $app.save(existing)
     return
   } catch (_) {}
 
@@ -21,7 +52,6 @@ onBootstrap(function (e) {
       fields: [
         { name: "message", type: "text", required: true, max: 1200 },
         { name: "page_path", type: "text", max: 200 },
-        { name: "created", type: "autodate", system: true, onCreate: true, onUpdate: false },
       ],
     })
     $app.save(collection)
@@ -30,51 +60,34 @@ onBootstrap(function (e) {
   }
 })
 
-// Keep a small abuse guard in this route's closure. The collection itself remains locked
-// to the normal REST API; submissions are accepted only through this validated endpoint.
-;(function () {
-  var lastAcceptedAt = 0
+routerAdd("POST", "/api/site_feedback", function (e) {
+  var body = e.requestInfo().body || {}
+  // Honeypot: answer like a successful submission, but never persist the bot's payload.
+  if (String(body.website || "").trim()) return e.json(200, { ok: true })
 
-  routerAdd("POST", "/api/site_feedback", function (e) {
-    var body = e.requestInfo().body || {}
-    // Honeypot: answer like a successful submission, but never persist the bot's payload.
-    if (String(body.website || "").trim()) return e.json(200, { ok: true })
-
-    var message = typeof body.message === "string" ? body.message.trim() : ""
-    if (!message || message.length > 1200) {
-      return e.json(400, { error: "invalid_feedback", message: "反馈内容需为 1–1200 个字符。" })
-    }
-    var pagePath = typeof body.page_path === "string" ? body.page_path.trim() : ""
-    if (pagePath.length > 200 || (pagePath && pagePath.charAt(0) !== "/")) pagePath = ""
-
-    var now = Date.now()
-    if (now - lastAcceptedAt < 2000) return e.json(429, { error: "too_many_requests" })
-
-    try {
-      var collection = $app.findCollectionByNameOrId("site_feedback")
-      var record = new Record(collection)
-      record.set("message", message)
-      record.set("page_path", pagePath)
-      $app.save(record)
-      lastAcceptedAt = now
-      return e.json(200, { ok: true })
-    } catch (err) {
-      try { $app.logger().error("site_feedback submit failed: " + String(err && err.message || err)) } catch (_) {}
-      return e.json(500, { error: "feedback_unavailable" })
-    }
-  })
-})()
-
-// Only the single private MES app account can review submissions; the raw collection API
-// remains locked. The deployed bootstrap refuses to create a second app account.
-function requireFeedbackOwner(e) {
-  if (!e.auth) throw new UnauthorizedError("Authentication required")
-  if (e.auth.isSuperuser() || e.auth.collection().name !== "mes_users") {
-    throw new ForbiddenError("MES app account required")
+  var message = typeof body.message === "string" ? body.message.trim() : ""
+  if (!message || message.length > 1200) {
+    return e.json(400, { error: "invalid_feedback", message: "反馈内容需为 1–1200 个字符。" })
   }
-  return e.next()
-}
+  var pagePath = typeof body.page_path === "string" ? body.page_path.trim() : ""
+  if (pagePath.length > 200 || (pagePath && pagePath.charAt(0) !== "/")) pagePath = ""
 
+  try {
+    var collection = $app.findCollectionByNameOrId("site_feedback")
+    var record = new Record(collection)
+    record.set("message", message)
+    record.set("page_path", pagePath)
+    $app.save(record)
+    return e.json(200, { ok: true })
+  } catch (err) {
+    try { $app.logger().error("site_feedback submit failed: " + String(err && err.message || err)) } catch (_) {}
+    return e.json(500, { error: "feedback_unavailable" })
+  }
+})
+
+// Guestbook: anyone can read the message list (only message / page / time are
+// exposed, no author or account info). Posting stays validated (see above);
+// the raw collection API remains locked.
 routerAdd("GET", "/api/site_feedback", function (e) {
   try {
     var collection = $app.findCollectionByNameOrId("site_feedback")
@@ -92,4 +105,4 @@ routerAdd("GET", "/api/site_feedback", function (e) {
     try { $app.logger().error("site_feedback read failed: " + String(err && err.message || err)) } catch (_) {}
     return e.json(500, { error: "feedback_unavailable" })
   }
-}, requireFeedbackOwner)
+})

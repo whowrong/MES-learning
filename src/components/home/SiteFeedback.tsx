@@ -1,15 +1,54 @@
-import { FormEvent, useState } from "react"
+import { FormEvent, useCallback, useEffect, useState } from "react"
 import { MessageSquareText } from "lucide-react"
 import { Button } from "@/components/ui/button"
 import { getPocketBaseUrl, pbFetch } from "@/lib/pb"
 
 type FeedbackState = "idle" | "sending" | "sent" | "error"
+type ListState = "loading" | "ready" | "error"
 
-/** Small public comment form; submitted notes are stored in the private PocketBase collection. */
+type GuestbookItem = {
+  id: string
+  message: string
+  page_path: string
+  created: string | null
+}
+
+function formatCreated(value: string | null): string {
+  if (!value) return ""
+  const date = new Date(value)
+  if (Number.isNaN(date.getTime())) return ""
+  return date.toLocaleString("zh-CN", { month: "numeric", day: "numeric", hour: "2-digit", minute: "2-digit" })
+}
+
+/**
+ * Public guestbook: anyone can read the message list and post a note.
+ * Notes live in the private PocketBase collection `site_feedback` and are
+ * served by the public GET /api/site_feedback route (newest first);
+ * see templates/pb_hooks/site_feedback.pb.js for the backend.
+ * The list failing to load never blocks submitting a note.
+ */
 export function SiteFeedback() {
   const [message, setMessage] = useState("")
   const [website, setWebsite] = useState("")
   const [state, setState] = useState<FeedbackState>("idle")
+  const [items, setItems] = useState<GuestbookItem[]>([])
+  const [listState, setListState] = useState<ListState>("loading")
+
+  const loadList = useCallback(async () => {
+    try {
+      const response = await pbFetch(`${getPocketBaseUrl()}/api/site_feedback?perPage=50`)
+      if (!response.ok) throw new Error("guestbook_load_failed")
+      const data = (await response.json()) as { items?: GuestbookItem[] }
+      setItems(Array.isArray(data.items) ? data.items : [])
+      setListState("ready")
+    } catch {
+      setListState("error")
+    }
+  }, [])
+
+  useEffect(() => {
+    void loadList()
+  }, [loadList])
 
   async function submit(event: FormEvent<HTMLFormElement>) {
     event.preventDefault()
@@ -26,6 +65,7 @@ export function SiteFeedback() {
       setMessage("")
       setWebsite("")
       setState("sent")
+      void loadList()
     } catch {
       setState("error")
     }
@@ -72,6 +112,31 @@ export function SiteFeedback() {
         </div>
         <p className="text-xs text-muted-foreground">请勿填写密码、联系方式或其他敏感信息。</p>
       </form>
+      <div className="mt-6 border-t border-border/70 pt-5">
+        <h3 className="font-semibold text-foreground">大家的留言</h3>
+        {listState === "loading" && <p className="mt-2 text-sm text-muted-foreground">留言加载中…</p>}
+        {listState === "error" && <p className="mt-2 text-sm text-muted-foreground">留言暂时加载不出来，但仍可在上方提交。</p>}
+        {listState === "ready" && items.length === 0 && (
+          <p className="mt-2 text-sm text-muted-foreground">还没有留言，来写第一条吧。</p>
+        )}
+        {listState === "ready" && items.length > 0 && (
+          <ul className="mt-3 space-y-3">
+            {items.map((item) => {
+              const created = formatCreated(item.created)
+              return (
+                <li key={item.id} className="rounded-xl border border-border/70 bg-background/70 px-3.5 py-3">
+                  <p className="whitespace-pre-wrap text-sm leading-6 text-foreground">{item.message}</p>
+                  <p className="mt-1.5 text-xs text-muted-foreground">
+                    {created}
+                    {created && item.page_path ? " · " : ""}
+                    {item.page_path ? `来自 ${item.page_path}` : ""}
+                  </p>
+                </li>
+              )
+            })}
+          </ul>
+        )}
+      </div>
     </section>
   )
 }

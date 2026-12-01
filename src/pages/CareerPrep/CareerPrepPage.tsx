@@ -5,6 +5,7 @@ import { CareerTrackPanel } from "@/components/career/CareerTrackPanel"
 import { CareerQuizCard } from "@/components/career/CareerQuizCard"
 import { CareerOrderPanel } from "@/components/career/CareerOrderPanel"
 import { CareerResultPanel } from "@/components/career/CareerResultPanel"
+import { JobApplicationTracker } from "@/components/career/JobApplicationTracker"
 import { TermCardDialog } from "@/components/level/TermCardDialog"
 import type { useCareerPrep } from "./useCareerPrep"
 
@@ -62,14 +63,17 @@ export function CareerPrepPage(p: ReturnType<typeof useCareerPrep>) {
       {p.phase === "select" && <CareerTrackSelect views={p.trackViews} onChoose={p.chooseTrack} />}
 
       {p.phase === "track" && p.activeTrack && (
-        <CareerTrackPanel
-          track={p.activeTrack}
-          sizes={p.paperSizes}
-          activeSizeId={p.activeSize.id}
-          onSizeChange={p.setSizeId}
-          onStart={p.startPaper}
-          onOpenTerm={p.openTermCard}
-        />
+        <>
+          <CareerTrackPanel
+            track={p.activeTrack}
+            sizes={p.paperSizes}
+            activeSizeId={p.activeSize.id}
+            onSizeChange={p.setSizeId}
+            onStart={p.startPaper}
+            onOpenTerm={p.openTermCard}
+          />
+          {p.activeTrack.trackId === "job-sprint" && <JobApplicationTracker />}
+        </>
       )}
 
       {p.phase === "quiz" && p.questionView && (

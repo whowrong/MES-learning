@@ -217,7 +217,7 @@ export function ModuleEntries({ reviewCount, interviewCount, factoryCount, opsCo
                   )}
                 </span>
                 <span className="mt-1 text-sm leading-6 text-muted-foreground">
-                  两条求职方向的知识点卡片与组卷测验：ERP/MES/WMS 边界、实施九步与数据迁移、
+                  新增「求职冲刺」：12月→4月时间线、简历写法、实施岗面试 drills 与投递追踪；另有两条求职方向的知识点卡片与组卷测验：ERP/MES/WMS 边界、实施九步与数据迁移、
                   工业协议与网关、IO 点表与联机试运行，外加 SQL、Linux 与文档底座。
                   答错的术语自动进复习队列。
                 </span>

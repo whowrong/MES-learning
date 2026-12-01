@@ -82,9 +82,10 @@ export interface CareerIndex {
   paperSizes: CareerPaperSize[]
 }
 
-export const CAREER_TRACK_ORDER = ["direction1", "direction4", "base"]
+export const CAREER_TRACK_ORDER = ["job-sprint", "direction1", "direction4", "base"]
 
 export const CAREER_TRACK_LABELS: Record<string, string> = {
+  "job-sprint": "求职冲刺",
   direction1: "方向1 · 工业软件实施与交付",
   direction4: "方向4 · 产线现场信息化实施",
   base: "通用底座",

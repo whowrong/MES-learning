@@ -3,7 +3,8 @@
     { "group": "query", "file": "query.json" },
     { "group": "join", "file": "join.json" },
     { "group": "clean", "file": "clean.json" },
-    { "group": "report", "file": "report.json" }
+    { "group": "report", "file": "report.json" },
+    { "group": "index", "file": "indexing.json" }
   ],
   "rankTexts": {
     "S": "查询准确、口径清晰，脏数据一个没放过——这套 SQL 功底放到实施现场，客户的数据体检报告你一个人就能出。",

@@ -1,6 +1,12 @@
 {
   "tracks": [
     {
+      "id": "job-sprint",
+      "file": "job-sprint.json",
+      "name": "求职冲刺",
+      "hint": "12月→4月时间线、简历写法、实施岗面试 drills 与投递追踪"
+    },
+    {
       "id": "direction1",
       "file": "direction1.json",
       "name": "方向1 · 工业软件实施与交付",

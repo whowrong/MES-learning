@@ -104,10 +104,21 @@ export function isDirectPbHost(): boolean {
   return host === "localhost" || host === "[::1]" || /^\d{1,3}(?:\.\d{1,3}){3}$/.test(host)
 }
 
+// 自建部署（构建时 VITE_MES_SELF_HOSTED_AUTH=true）下，后端前面一定有 nginx
+// Basic Auth 门禁：SDK 发出的 Authorization 头（哪怕是裸 token）会被 auth_basic
+// 判定为非法并返回 401，浏览器在刷新后会再次弹出 Basic Auth 对话框——这就是
+// 「刷新又要输一次密码」的根因。因此自建构建下 token 一律改走 X-Pb-Auth
+//（nginx 的 map + edge-proxy 会把它还原成 Authorization 给 PocketBase），
+// 与访问域名是不是裸 IP 无关。本地 dev（未设置该 flag）保持原有行为。
+function usePbAuthHeader(): boolean {
+  if (import.meta.env.VITE_MES_SELF_HOSTED_AUTH === "true") return true
+  return !isDirectPbHost()
+}
+
 // 裸 fetch (aigc.ts / llm.ts 等) 统一用这个拿 PB 登录头; 未登录返回空对象。
 export function pbAuthHeader(token?: string | null): Record<string, string> {
   if (!token) return {}
-  return isDirectPbHost() ? { Authorization: token } : { [PB_USER_AUTH_HEADER]: token }
+  return usePbAuthHeader() ? { [PB_USER_AUTH_HEADER]: token } : { Authorization: token }
 }
 
 /** Fetch an app-owned PocketBase custom route with the current native auth token. */
@@ -125,7 +136,7 @@ export function pbFetch(input: RequestInfo | URL, init: RequestInit = {}): Promi
 pb.beforeSend = (url, options) => {
   const headers: Record<string, string> = { ...((options.headers as Record<string, string>) || {}) }
   const token = pb.authStore.token
-  if (token && !isDirectPbHost() && headers["Authorization"] === token) {
+  if (token && usePbAuthHeader() && headers["Authorization"] === token) {
     delete headers["Authorization"]
     headers[PB_USER_AUTH_HEADER] = token
   }

@@ -85,15 +85,15 @@ function docText(id: string): string | undefined {
 }
 
 describe("题目与文档一一对应", () => {
-  it("题目总量符合预期（数据库实操营 20 题 + 运维实操营 28 条）", () => {
+  it("题目总量符合预期（数据库实操营 22 题 + 运维实操营 28 条）", () => {
     const db = questions.filter((q) => q.kind === "db")
     const ops = questions.filter((q) => q.kind !== "db")
     const terminal = questions.filter((q) => q.kind === "ops-terminal")
-    expect(db.length).toBe(20)
+    expect(db.length).toBe(22)
     // 运维实操营：原有 20 条 + 本轮新增 7 道小型排障题 + 1 道大型综合题
     expect(ops.length).toBe(28)
     expect(terminal.length).toBe(16)
-    expect(questions.length).toBe(48)
+    expect(questions.length).toBe(50)
   })
 
   it("每道题目都带 doc 引用字段，且文档真实存在", () => {
