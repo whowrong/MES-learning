@@ -4,6 +4,7 @@
 import { describe, expect, it } from "vitest"
 import termsRaw from "../../../public/content/terms.json"
 import indexRaw from "../../../public/content/ops-training/index.json"
+import { initRun, submitCommand } from "@/game/opsTerminal"
 import type { OpsChoiceGroup, OpsDomainBank, OpsOrderGroup, OpsTerminalDrill } from "../opsTraining"
 
 const modules = import.meta.glob("../../../public/content/ops-training/*.json", { eager: true })
@@ -145,5 +146,30 @@ describe("lx-d12 MySQL 连接排障演练", () => {
     expect(drill!.steps.some((step) => step.accept.some((pattern) => pattern.includes("MYSQL_HISTFILE=/dev/null")))).toBe(true)
     expect(drill!.danger?.some((rule) => rule.pattern.includes("GRANT\\s+ALL"))).toBe(true)
     expect(drill!.danger?.some((rule) => rule.pattern.includes("0\\.0\\.0\\.0"))).toBe(true)
+  })
+
+  it("s7 给出的监听命令能推进，危险授权在 SQL 提示符和 mysql -e 都会拦截", () => {
+    const linux = banks().find((b) => b.file === "linux.json")?.bank
+    const drill = linux?.items.find((item) => item.id === "lx-d12") as OpsTerminalDrill | undefined
+    expect(drill).toBeTruthy()
+
+    const s7 = drill!.steps.find((step) => step.id === "s7")!
+    const listenCommand = "ss -lntp | grep 10.20.4.15:3306"
+    expect(s7.accept.some((pattern) => new RegExp(pattern, "i").test(listenCommand))).toBe(true)
+    const s7Run = submitCommand({ ...initRun(drill!), stepIndex: 6 }, drill!, listenCommand)
+    expect(s7Run.stepIndex).toBe(7)
+
+    const unsafeCommands = [
+      "GRANT ALL PRIVILEGES ON *.* TO 'mes_app'@'%'",
+      "mysql -e \"GRANT ALL PRIVILEGES ON *.* TO 'mes_app'@'%'\"",
+      "GRANT SELECT ON *.* TO 'mes_app'@'10.20.4.32'",
+      "CREATE USER 'mes_app'@'%' IDENTIFIED BY 'example'",
+    ]
+    for (const command of unsafeCommands) {
+      const result = submitCommand(initRun(drill!), drill!, command)
+      expect(result.stepIndex, command).toBe(0)
+      expect(result.wrongAttempts, command).toBe(1)
+      expect(result.lines.at(-1)?.kind, command).toBe("warn")
+    }
   })
 })

@@ -90,7 +90,7 @@
 - MySQL 错误日志路径取决于部署配置；本题镜像固定为 `/var/log/mysql/error.log`，真实环境不要盲猜。
 - 若驱动明确报告不支持 `caching_sha2_password`，核对驱动版本并升级兼容客户端；不要为绕过问题放宽 Host 或全局更改认证插件。
 - `CREATE USER`/`GRANT` 会立即更新授权表，不需要额外 `FLUSH PRIVILEGES`。
-- 禁止 `GRANT ALL`、`ON *.*`、Host `%`、`bind-address=0.0.0.0` 或对所有来源开放 3306。
+- 演练会拦截 `GRANT ALL`、`ON *.*` 和 Host `%`；无论在 MySQL 提示符直接输入 SQL，还是用 `mysql -e`，都不能绕过。也禁止 `bind-address=0.0.0.0` 或对所有来源开放 3306。
 
 ## 8. AI 环境准备步骤（供站内 AI 生成准备脚本）
 
