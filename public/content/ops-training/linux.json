@@ -1656,6 +1656,213 @@
         "path": "/content/labs/lx-d11.md",
         "title": "大型综合：整套 MES 演练环境上线、故障注入与回滚 · 题目文档"
       }
+    },
+    {
+      "id": "lx-d12",
+      "kind": "terminal",
+      "title": "MySQL 远程连接失败：先看日志与监听，再收紧账号权限",
+      "difficulty": "进阶",
+      "minutes": 25,
+      "ticket": {
+        "background": "MES 报工服务 mes-report-api 从应用主机 10.20.4.32 连接私网 MySQL 8.0（10.20.4.15），业务库 mesdb，表 report_records。网络路由已恢复；账号密码不应写入命令或文档。",
+        "symptom": "应用日志先报连接超时，之后报 Connection refused；修复监听后又出现 ERROR 1130。",
+        "objective": "按日志证据区分网络监听、MySQL 账号 Host 匹配与客户端认证插件问题；只在隔离演练环境用私网地址和最小权限恢复连接。"
+      },
+      "prompt": "ops@mes-db-01:~$",
+      "steps": [
+        {
+          "id": "s1",
+          "objective": "先从 MES 应用日志确认故障阶段",
+          "accept": [
+            "^journalctl\\b.*-u\\s+mes-report-api"
+          ],
+          "output": "$ journalctl -u mes-report-api -n 50\n08:42:11 ERROR connect to 10.20.4.15:3306 timed out\n08:50:36 ERROR connect to 10.20.4.15:3306: Connection refused",
+          "hint": "先看 mes-report-api 的日志，确认失败发生在网络连接还是 MySQL 认证阶段。",
+          "explain": "Connection refused 发生在账号认证之前。先查监听和网络边界，不能靠重置密码解决。"
+        },
+        {
+          "id": "s2",
+          "objective": "确认 MySQL 当前监听地址",
+          "accept": [
+            "^ss\\b.*3306"
+          ],
+          "output": "$ ss -lntp | grep 3306\nLISTEN 0 151 127.0.0.1:3306 0.0.0.0:* users:((\"mysqld\",pid=1820,fd=23))",
+          "hint": "用 ss -lntp 查看 3306；127.0.0.1 是只供本机访问的回环地址。",
+          "explain": "MySQL 只监听回环地址，应用主机无法连入；此时改 GRANT 还不能让网络连通。"
+        },
+        {
+          "id": "s3",
+          "objective": "确认 mysqld.cnf 的 bind-address",
+          "accept": [
+            "^grep\\b.*bind-address.*mysqld\\.cnf"
+          ],
+          "output": "$ grep -n bind-address /etc/mysql/mysql.conf.d/mysqld.cnf\n34:bind-address = 127.0.0.1",
+          "hint": "查找配置文件里的 bind-address，并和 ss 输出交叉核对。",
+          "explain": "配置与监听结果吻合。只应绑定数据库主机私网地址 10.20.4.15，不要监听所有网卡。"
+        },
+        {
+          "id": "s4",
+          "objective": "先备份 MySQL 配置",
+          "accept": [
+            "^sudo\\s+cp\\b.*mysqld\\.cnf.*\\.bak"
+          ],
+          "output": "$ sudo cp /etc/mysql/mysql.conf.d/mysqld.cnf /etc/mysql/mysql.conf.d/mysqld.cnf.bak-20261201\n（退出码 0；原配置备份已保留）",
+          "hint": "修改前先为确切配置文件留副本。",
+          "explain": "先有可回滚副本，再改变监听；不要跳过备份直接重启。"
+        },
+        {
+          "id": "s5",
+          "objective": "把 bind-address 改为题目给出的私网地址",
+          "accept": [
+            "^sudo\\s+sed\\b.*bind-address.*10\\.20\\.4\\.15"
+          ],
+          "output": "$ sudo sed -i 's/^bind-address.*/bind-address = 10.20.4.15/' /etc/mysql/mysql.conf.d/mysqld.cnf\n（配置已更新；尚未重启服务）",
+          "hint": "仅将绑定地址改成 10.20.4.15，不能设为 0.0.0.0。",
+          "explain": "私网监听限制了可达网卡范围；防火墙仍应只允许应用主机 10.20.4.32 访问 3306。"
+        },
+        {
+          "id": "s6",
+          "objective": "重启隔离演练机上的 MySQL",
+          "accept": [
+            "^sudo\\s+systemctl\\s+restart\\s+mysql"
+          ],
+          "output": "$ sudo systemctl restart mysql\n（退出码 0）",
+          "hint": "配置改完后只在隔离演练机重启 MySQL。",
+          "explain": "重启使新监听配置生效；接着必须单独确认服务状态和监听地址。"
+        },
+        {
+          "id": "s7",
+          "objective": "复核服务监听在指定私网地址",
+          "accept": [
+            "^ss\\b.*10\\.20\\.4\\.15.*3306"
+          ],
+          "output": "$ ss -lntp | grep 3306\nLISTEN 0 151 10.20.4.15:3306 0.0.0.0:* users:((\"mysqld\",pid=2461,fd=23))",
+          "hint": "检查结果必须是 10.20.4.15:3306，而不是 127.0.0.1 或 0.0.0.0。",
+          "explain": "MySQL 已在数据库私网地址监听；网络规则仍只应放行应用主机。"
+        },
+        {
+          "id": "s8",
+          "objective": "从应用主机重试并辨认 Host 授权错误",
+          "accept": [
+            "^mysql\\b.*-h\\s+10\\.20\\.4\\.15.*-u\\s+mes_app"
+          ],
+          "output": "（在应用主机执行；mysql -p 会交互提示输入密码，不写入口令。）\n$ mysql --connect-timeout=5 -h 10.20.4.15 -u mes_app -p mesdb\nEnter password: [输入内容隐藏]\nERROR 1130 (HY000): Host '10.20.4.32' is not allowed to connect to this MySQL server",
+          "hint": "从应用主机用 -p 交互式测试，观察是网络错误还是 Host 授权错误。",
+          "explain": "TCP 已打通；ERROR 1130 表示 MySQL 收到请求，但没有匹配来源地址的账号。"
+        },
+        {
+          "id": "s9",
+          "objective": "检查 mes_app 的 Host 与认证插件",
+          "accept": [
+            "^mysql\\b.*SELECT\\s+user,\\s*host,\\s*plugin.*mysql\\.user"
+          ],
+          "output": "$ mysql -e \"SELECT user, host, plugin FROM mysql.user WHERE user='mes_app';\"\n| user | host | plugin |\n| mes_app | localhost | caching_sha2_password |",
+          "hint": "由管理员查 mysql.user 的 user、host、plugin，并对照错误中的来源地址。",
+          "explain": "现有账号只匹配 localhost，不匹配 10.20.4.32；同时确认客户端驱动支持 caching_sha2_password。"
+        },
+        {
+          "id": "s10",
+          "objective": "用 MySQL 错误日志交叉核对拒绝原因",
+          "accept": [
+            "^tail\\b.*mysql.*error\\.log"
+          ],
+          "output": "$ tail -n 20 /var/log/mysql/error.log\n[Warning] Host not allowed for user 'mes_app' from '10.20.4.32'",
+          "hint": "题目环境日志位于 /var/log/mysql/error.log；真实机器先核对配置中的日志位置。",
+          "explain": "错误日志再次显示来源是 10.20.4.32。不要因为 Host 不匹配就改成 %。"
+        },
+        {
+          "id": "s11",
+          "objective": "关闭 MySQL 客户端历史后，打开管理员交互会话",
+          "accept": [
+            "^MYSQL_HISTFILE=/dev/null\\s+mysql\\s+-u\\s+root\\s+-p$"
+          ],
+          "output": "$ MYSQL_HISTFILE=/dev/null mysql -u root -p\nEnter password: [输入内容隐藏]\nmysql>（管理员会话已打开；本会话不写入命令历史）",
+          "hint": "为避免 CREATE USER 语句里的密码进入 .mysql_history，先关闭该会话的客户端历史，再交互登录。",
+          "explain": "mysql -p 让管理员密码在提示符输入；MYSQL_HISTFILE=/dev/null 禁用该会话历史记录，避免后续建用户语句把密码保存到历史文件。"
+        },
+        {
+          "id": "s12",
+          "objective": "在管理员会话中为应用主机创建专用账号",
+          "accept": [
+            "^CREATE\\s+USER\\s+'mes_app'@'10\\.20\\.4\\.32'\\s+IDENTIFIED\\s+WITH\\s+caching_sha2_password\\s+BY\\s+'.+';?$"
+          ],
+          "output": "mysql> CREATE USER 'mes_app'@'10.20.4.32' IDENTIFIED WITH caching_sha2_password BY '<由安全凭证管理器注入>';\nQuery OK",
+          "hint": "只创建 Host 精确为 10.20.4.32 的账号；在已关闭历史记录的管理员会话里用安全凭证管理器提供密码。",
+          "explain": "来源被限定到应用主机，并使用 MySQL 8 常见插件。示例占位符不是密码；真实密码不能进入聊天、仓库、日志或历史记录。"
+        },
+        {
+          "id": "s13",
+          "objective": "只授予业务表所需的最小权限",
+          "accept": [
+            "^GRANT\\s+SELECT,\\s*INSERT,\\s*UPDATE\\s+ON\\s+mesdb\\.report_records\\s+TO\\s+'mes_app'@'10\\.20\\.4\\.32';?$"
+          ],
+          "output": "mysql> GRANT SELECT, INSERT, UPDATE ON mesdb.report_records TO 'mes_app'@'10.20.4.32';\nQuery OK",
+          "hint": "题目只需要 SELECT、INSERT、UPDATE，权限范围仅限 mesdb.report_records。",
+          "explain": "不需要全局权限、删除权限或其他表权限；CREATE USER 和 GRANT 会立即生效。"
+        },
+        {
+          "id": "s14",
+          "objective": "核对该账号最终授权",
+          "accept": [
+            "^SHOW\\s+GRANTS\\s+FOR\\s+'mes_app'@'10\\.20\\.4\\.32';?$"
+          ],
+          "output": "mysql> SHOW GRANTS FOR 'mes_app'@'10.20.4.32';\nGRANT SELECT, INSERT, UPDATE ON `mesdb`.`report_records` TO `mes_app`@`10.20.4.32`",
+          "hint": "用 SHOW GRANTS 检查实际权限，而不是只看刚才执行命令时的回应。",
+          "explain": "最终授权只覆盖指定业务表和三项所需操作；若出现其他权限，应先查明再验收。"
+        },
+        {
+          "id": "s15",
+          "objective": "从应用主机验证 SQL 连接",
+          "accept": [
+            "^mysql\\b.*-h\\s+10\\.20\\.4\\.15.*-u\\s+mes_app.*SELECT\\s+1"
+          ],
+          "output": "$ mysql --connect-timeout=5 -h 10.20.4.15 -u mes_app -p mesdb -e 'SELECT 1'\nEnter password: [输入内容隐藏]\n+---+\n| 1 |\n+---+",
+          "hint": "从应用主机用 -p 交互输入密码，验证 SELECT 1。",
+          "explain": "SQL 连通后再检查 MES 健康接口。若日志明确说驱动不支持 caching_sha2_password，应升级兼容驱动再测，不要全局降级认证。"
+        }
+      ],
+      "ambient": [
+        {
+          "pattern": "^journalctl\\b.*-u\\s+mes-report-api.*(plugin|caching)",
+          "output": "ERROR Authentication plugin caching_sha2_password is not supported by the configured client driver.\\n先核对驱动版本并升级至兼容版本；不要为了绕过问题放宽 Host 或全局降级认证。"
+        },
+        {
+          "pattern": "^hostname(\\s|$)",
+          "output": "mes-db-01（演练 MySQL 私网地址 10.20.4.15；应用主机 10.20.4.32）"
+        }
+      ],
+      "danger": [
+        {
+          "pattern": "^mysql\\b.*GRANT\\s+ALL\\b|^mysql\\b.*ON\\s+\\*\\.\\*|^mysql\\b.*@.*%",
+          "output": "⛔ 演练拦截：全局权限或 Host=% 会扩大数据库攻击面。先查清应用来源，只授予指定业务库/表实际需要的权限。"
+        },
+        {
+          "pattern": "bind-address.*0\\.0\\.0\\.0|3306.*0\\.0\\.0\\.0/0",
+          "output": "⛔ 演练拦截：不要把数据库监听或防火墙开放给所有网卡和公网来源；只用私网地址并限制到应用主机。"
+        }
+      ],
+      "sop": [
+        "journalctl -u mes-report-api -n 50（先读应用日志）",
+        "ss -lntp | grep 3306（核对监听地址）",
+        "grep -n bind-address /etc/mysql/mysql.conf.d/mysqld.cnf",
+        "备份 mysqld.cnf，再修改 bind-address",
+        "将监听地址限定为 10.20.4.15",
+        "仅在隔离演练机重启 MySQL",
+        "用 ss 复核私网监听",
+        "从应用主机测试并区分网络错误与 ERROR 1130",
+        "查 mysql.user 的 user、host、plugin",
+        "查看 MySQL error.log 交叉核验来源",
+        "MYSQL_HISTFILE=/dev/null mysql -u root -p（交互输入管理员口令）",
+        "在 MySQL 提示符安全创建精确 Host 的专用账号",
+        "只给 mesdb.report_records 授予 SELECT、INSERT、UPDATE",
+        "用 SHOW GRANTS 检查实际授权",
+        "从应用主机测试 SELECT 1，再检查应用健康状态"
+      ],
+      "doc": {
+        "id": "lx-d12",
+        "path": "/content/labs/lx-d12.md",
+        "title": "MySQL 远程连接失败：先看日志与监听，再收紧账号权限 · 题目文档"
+      }
     }
   ]
 }

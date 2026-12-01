@@ -130,3 +130,20 @@ describe("运维训练营内容红线", () => {
     }
   })
 })
+
+describe("lx-d12 MySQL 连接排障演练", () => {
+  it("按监听、Host、插件顺序诊断，并限制在私网和表级权限", () => {
+    const linux = banks().find((b) => b.file === "linux.json")?.bank
+    const drill = linux?.items.find((item) => item.id === "lx-d12") as OpsTerminalDrill | undefined
+    expect(drill).toBeTruthy()
+    expect(drill!.steps).toHaveLength(15)
+    expect(drill!.steps.some((step) => step.output.includes("ERROR 1130"))).toBe(true)
+    expect(drill!.steps.some((step) => step.output.includes("caching_sha2_password"))).toBe(true)
+    expect(drill!.steps.some((step) => step.accept.some((pattern) => pattern.includes("10\\.20\\.4\\.15")))).toBe(true)
+    expect(drill!.steps.some((step) => step.accept.some((pattern) => pattern.includes("GRANT\\s+SELECT") && pattern.includes("mesdb\\.report_records")))).toBe(true)
+    expect(drill!.sop.join(" ")).toContain("只给 mesdb.report_records 授予 SELECT、INSERT、UPDATE")
+    expect(drill!.steps.some((step) => step.accept.some((pattern) => pattern.includes("MYSQL_HISTFILE=/dev/null")))).toBe(true)
+    expect(drill!.danger?.some((rule) => rule.pattern.includes("GRANT\\s+ALL"))).toBe(true)
+    expect(drill!.danger?.some((rule) => rule.pattern.includes("0\\.0\\.0\\.0"))).toBe(true)
+  })
+})
