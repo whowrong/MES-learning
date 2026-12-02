@@ -354,11 +354,11 @@
         },
         {
           "id": "o4",
-          "text": "HAVING 可以独立使用，不需要 GROUP BY"
+          "text": "HAVING 和 WHERE 可以互换位置"
         }
       ],
       "answer": "o2",
-      "reference": "WHERE 和 HAVING 的分工是面试高频点：WHERE 在分组前过滤明细行，HAVING 在分组聚合后过滤组。执行顺序 FROM → WHERE → GROUP BY → HAVING → SELECT → ORDER BY，理解了这条链，两个子句谁先谁后、各管什么就不会记混。",
+      "reference": "WHERE 和 HAVING 的分工是面试高频点：WHERE 在分组前过滤明细行，HAVING 在分组聚合后过滤组。执行顺序 FROM → WHERE → GROUP BY → HAVING → SELECT → ORDER BY，理解了这条链，两个子句谁先谁后、各管什么就不会记混。顺带一提：HAVING 在没有 GROUP BY 时也能写（整表视为一组），但这道题问的是分组查询里 HAVING 跟在哪个子句后面——答案仍是 GROUP BY。",
       "bonus_points": [
         "能完整说出 SQL 子句的执行顺序",
         "能举例什么条件放 WHERE、什么放 HAVING"
