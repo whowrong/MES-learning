@@ -21,11 +21,22 @@
 // 集合不存在时由 onBootstrap 自动创建; 规则全 null —— 标准 collections
 // 路由仍只有 superuser 能访问, 数据只经本 hook 出入(与平台的安全模型一致)。
 //
+// 进度按账号隔离(2026-12-04): player_progress 每条记录归属一个 mes_users 账号
+// (relation 字段 user, 单选)。服务端强制执行, 前端不传 user:
+//   GET 列表只返回登录账号自己的记录; GET/PATCH/DELETE 按 id 时校验归属,
+//   他人记录一律 403; POST 幂等(已有记录直接返回), 归属按登录账号强制写入。
+// 集合规则保持全 null —— 标准 collections 路由仍只有 superuser 能访问,
+// 不放开给普通账号(放开会新增攻击面), 隔离只由本 hook 的路由执行。
+//
 // ⚠️ PB hooks 约定: 每个 routerAdd 处理器是独立作用域, 看不到本文件顶层
 // 函数/变量, 所以每个处理器都自带字段配置与小工具, 不要抽公共函数到顶层。
 
 onBootstrap(function (e) {
   e.next()
+  // 归属字段指向 mes_users 集合: id 在运行时解析(各实例的集合 id 不同, 不能写死)。
+  var MES_USERS_ID = ""
+  try { var muCol = $app.findCollectionByNameOrId("mes_users"); if (muCol) MES_USERS_ID = String(muCol.id) } catch (_) {}
+  if (!MES_USERS_ID) { try { $app.logger().warn("shorthand bootstrap: mes_users not found, user field skipped") } catch (_) {} }
   var DEFS = [
     {
       name: "player_progress",
@@ -108,6 +119,30 @@ onBootstrap(function (e) {
       try { $app.logger().error("shorthand bootstrap " + DEFS[i].name + ": " + String(err && err.message || err)) } catch (_) {}
     }
   }
+  // player_progress 归属字段: 单选 relation → mes_users。单独处理, 因为
+  // collectionId 必须在运行时解析; DEFS 创建新集合时不含它(避免写死集合 id),
+  // 这里在集合存在后补齐(新老实例都走同一条路)。
+  try {
+    var ppCol = $app.findCollectionByNameOrId("player_progress")
+    if (ppCol && MES_USERS_ID) {
+      var hasUser = false
+      try { hasUser = !!ppCol.fields.getByName("user") } catch (_) {}
+      if (!hasUser) {
+        try {
+          for (var k = 0; k < ppCol.fields.length; k++) {
+            if (String(ppCol.fields[k].name) === "user") { hasUser = true; break }
+          }
+        } catch (_) {}
+      }
+      if (!hasUser) {
+        ppCol.fields.add(new RelationField({ name: "user", collectionId: MES_USERS_ID, cascadeDelete: false, minSelect: 0, maxSelect: 1 }))
+        $app.save(ppCol)
+        try { $app.logger().info("shorthand collection upgraded: player_progress +user") } catch (_) {}
+      }
+    }
+  } catch (err) {
+    try { $app.logger().error("shorthand user field: " + String(err && err.message || err)) } catch (_) {}
+  }
 })
 
 // ---------------------------------------------------------------------------
@@ -129,6 +164,8 @@ routerAdd("GET", "/api/player_progress", function (e) {
   var TEXT_FIELDS = ["last_route"]
   function recObj(rec) {
     var o = { id: rec.id, created: String(rec.get("created") || ""), updated: String(rec.get("updated") || "") }
+    // 归属账号 id(relation 单选, 存 mes_users 记录 id; 老记录迁移前为空串)
+    try { var u = rec.get("user"); o.user = u ? String(u) : "" } catch (_) { o.user = "" }
     var all = JSON_FIELDS.concat(TEXT_FIELDS)
     for (var i = 0; i < all.length; i++) {
       try { o[all[i]] = rec.get(all[i]) } catch (_) { o[all[i]] = null }
@@ -153,6 +190,9 @@ routerAdd("GET", "/api/player_progress", function (e) {
         params[pk] = String(q[fn])
       }
     }
+    // 进度按账号隔离: 列表只返回登录账号自己的存档; 查询串里的 user 参数一律忽略。
+    clauses.push("user = {:owner}")
+    params.owner = String(e.auth.id)
     var filter = clauses.join(" && ")
     var total = filter ? $app.findRecordsByFilter(col, filter, "", 0, 0, params).length : $app.countRecords(col)
     var records = $app.findRecordsByFilter(col, filter, sort, perPage, (page - 1) * perPage, params)
@@ -172,6 +212,8 @@ routerAdd("GET", "/api/player_progress/{id}", function (e) {
   var TEXT_FIELDS = ["last_route"]
   function recObj(rec) {
     var o = { id: rec.id, created: String(rec.get("created") || ""), updated: String(rec.get("updated") || "") }
+    // 归属账号 id(relation 单选, 存 mes_users 记录 id; 老记录迁移前为空串)
+    try { var u = rec.get("user"); o.user = u ? String(u) : "" } catch (_) { o.user = "" }
     var all = JSON_FIELDS.concat(TEXT_FIELDS)
     for (var i = 0; i < all.length; i++) {
       try { o[all[i]] = rec.get(all[i]) } catch (_) { o[all[i]] = null }
@@ -181,6 +223,10 @@ routerAdd("GET", "/api/player_progress/{id}", function (e) {
   try {
     var col = $app.findCollectionByNameOrId("player_progress")
     var rec = $app.findRecordById(col, e.request.pathValue("id"))
+    // 只允许读自己的存档(老记录迁移前 user 为空, 一律按他人记录处理)
+    var owner = ""
+    try { var u = rec.get("user"); if (u) owner = String(u) } catch (_) {}
+    if (owner !== String(e.auth.id)) return e.json(403, { error: "forbidden", message: "not your progress record" })
     return e.json(200, recObj(rec))
   } catch (err) {
     return e.json(404, { error: "record_not_found", message: String(err && err.message || err) })
@@ -192,6 +238,8 @@ routerAdd("POST", "/api/player_progress", function (e) {
   var TEXT_FIELDS = ["last_route"]
   function recObj(rec) {
     var o = { id: rec.id, created: String(rec.get("created") || ""), updated: String(rec.get("updated") || "") }
+    // 归属账号 id(relation 单选, 存 mes_users 记录 id; 老记录迁移前为空串)
+    try { var u = rec.get("user"); o.user = u ? String(u) : "" } catch (_) { o.user = "" }
     var all = JSON_FIELDS.concat(TEXT_FIELDS)
     for (var i = 0; i < all.length; i++) {
       try { o[all[i]] = rec.get(all[i]) } catch (_) { o[all[i]] = null }
@@ -201,6 +249,11 @@ routerAdd("POST", "/api/player_progress", function (e) {
   try {
     var col = $app.findCollectionByNameOrId("player_progress")
     var body = e.requestInfo().body || {}
+    // 幂等: 该账号已有存档时直接返回已有记录, 避免并发创建重复存档;
+    // 归属由服务端按登录账号强制写入, body 里的 user(如果有)一律忽略。
+    var existing = null
+    try { existing = $app.findFirstRecordByFilter(col, "user = {:owner}", { owner: String(e.auth.id) }) } catch (_) { existing = null }
+    if (existing) return e.json(200, recObj(existing))
     var rec = new Record(col)
     var all = JSON_FIELDS.concat(TEXT_FIELDS)
     var skipped = []
@@ -209,6 +262,7 @@ routerAdd("POST", "/api/player_progress", function (e) {
       // 逐字段容错: 集合缺这个字段时跳过它, 而不是让整次存档写入 400 失败
       try { rec.set(all[i], body[all[i]]) } catch (err) { skipped.push(all[i]) }
     }
+    rec.set("user", String(e.auth.id))
     $app.save(rec)
     var out = recObj(rec)
     if (skipped.length > 0) out.skipped_fields = skipped
@@ -223,6 +277,8 @@ routerAdd("PATCH", "/api/player_progress/{id}", function (e) {
   var TEXT_FIELDS = ["last_route"]
   function recObj(rec) {
     var o = { id: rec.id, created: String(rec.get("created") || ""), updated: String(rec.get("updated") || "") }
+    // 归属账号 id(relation 单选, 存 mes_users 记录 id; 老记录迁移前为空串)
+    try { var u = rec.get("user"); o.user = u ? String(u) : "" } catch (_) { o.user = "" }
     var all = JSON_FIELDS.concat(TEXT_FIELDS)
     for (var i = 0; i < all.length; i++) {
       try { o[all[i]] = rec.get(all[i]) } catch (_) { o[all[i]] = null }
@@ -234,6 +290,10 @@ routerAdd("PATCH", "/api/player_progress/{id}", function (e) {
     var rec = null
     try { rec = $app.findRecordById(col, e.request.pathValue("id")) } catch (_) { rec = null }
     if (!rec) return e.json(404, { error: "record_not_found", message: "player_progress record not found" })
+    // 只允许改自己的存档; body 里的 user 不在白名单字段里, 本来就写不进去(归属不可改)。
+    var owner = ""
+    try { var u = rec.get("user"); if (u) owner = String(u) } catch (_) {}
+    if (owner !== String(e.auth.id)) return e.json(403, { error: "forbidden", message: "not your progress record" })
     var body = e.requestInfo().body || {}
     var all = JSON_FIELDS.concat(TEXT_FIELDS)
     var skipped = []
@@ -257,6 +317,10 @@ routerAdd("DELETE", "/api/player_progress/{id}", function (e) {
     var rec = null
     try { rec = $app.findRecordById(col, e.request.pathValue("id")) } catch (_) { rec = null }
     if (!rec) return e.json(404, { error: "record_not_found", message: "player_progress record not found" })
+    // 只允许删自己的存档
+    var owner = ""
+    try { var u = rec.get("user"); if (u) owner = String(u) } catch (_) {}
+    if (owner !== String(e.auth.id)) return e.json(403, { error: "forbidden", message: "not your progress record" })
     $app.delete(rec)
     return e.noContent(204)
   } catch (err) {
