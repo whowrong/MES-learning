@@ -24,7 +24,7 @@ export function ConnDialog({
   onClose: () => void
 }) {
   const isEdit = Boolean(form.id)
-  const typeKeys = ["mysql", "sqlserver", "postgres"] as const
+  const typeKeys = ["mysql", "tidb", "sqlserver", "postgres"] as const
   // 疑似生产主机名时要用户二次确认；换了主机就重新确认
   const [prodAck, setProdAck] = useState(false)
   useEffect(() => {
@@ -49,7 +49,7 @@ export function ConnDialog({
         <DrillEnvironmentNotice host={form.host} confirmed={prodAck} onConfirmChange={setProdAck} target="db" />
 
         {/* 类型选择 */}
-        <div className="mt-3 grid grid-cols-3 gap-2">
+        <div className="mt-3 grid grid-cols-2 gap-2 sm:grid-cols-4">
           {typeKeys.map((k) => (
             <button
               key={k}
@@ -66,6 +66,13 @@ export function ConnDialog({
           ))}
         </div>
         <p className="mt-1.5 text-[10px] text-muted-foreground">Oracle 的连接组件在本环境装不上，暂不支持真连——可以用内置练习库练 SQL 功底。</p>
+        {form.type === "tidb" && (
+          <p className="mt-1.5 rounded-lg border border-primary/30 bg-primary/5 px-3 py-2 text-[11px] leading-relaxed text-muted-foreground">
+            TiDB Cloud 免费 Starter 档：端口默认 4000，本站自动开 TLS；用户名要带实例前缀（如
+            <code className="font-mono">前缀.root</code>
+            ），主机、端口、用户名都从控制台 Connect 对话框复制；新实例默认放行全部 IP，连不上先看防火墙规则。
+          </p>
+        )}
 
         {/* 表单 */}
         <div className="mt-3 space-y-2.5">

@@ -55,4 +55,18 @@ describe("数据库连接账号隔离", () => {
     expect(JSON.parse(fs.readFileSync(path.join(dir, "db-connections.json"), "utf8"))).toMatchObject({ version: 2, owners: { "owner-a": { legacy: { password: "old-secret" } } } })
     expect(invoke(dir, { action: "list", ownerId: "owner-b", migrateLegacy: false }).connections).toHaveLength(0)
   })
+
+  it("TiDB 类型保存后保持 tidb，不被回退成 mysql；未知类型仍回退 mysql", () => {
+    const dir = sandbox()
+    const saved = invoke(dir, { action: "save", connection: {
+      id: "db-tidb", label: "我的 TiDB Cloud", type: "tidb", host: "gateway.example.tidbcloud.com", port: 4000, database: "test", username: "prefix.root", password: "tidb-secret",
+    } })
+    expect(saved.ok).toBe(true)
+    expect(saved.connection).toMatchObject({ id: "db-tidb", type: "tidb", host: "gateway.example.tidbcloud.com" })
+    expect(JSON.stringify(saved)).not.toContain("tidb-secret")
+    const unknown = invoke(dir, { action: "save", connection: {
+      id: "db-x", label: "未知库", type: "oracle", host: "db.example", username: "x", password: "pw-x",
+    } })
+    expect(unknown.connection).toMatchObject({ type: "mysql" })
+  })
 })

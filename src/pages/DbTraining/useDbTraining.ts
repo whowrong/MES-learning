@@ -74,7 +74,7 @@ export interface WbHistoryEntry {
 export interface ConnForm {
   id?: string
   label: string
-  type: "mysql" | "sqlserver" | "postgres"
+  type: "mysql" | "tidb" | "sqlserver" | "postgres"
   host: string
   port: string
   database: string

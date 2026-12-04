@@ -184,7 +184,7 @@ export function ModuleEntries({ reviewCount, interviewCount, factoryCount, opsCo
                 </span>
                 <span className="mt-1 text-sm leading-6 text-muted-foreground">
                   MES 业务库上真刀真枪写 SQL：查数口径、多表关联、洗脏数据、出报表，
-                  每条语句真实执行、按结果校验判分。还能连接你自己的 MySQL / SQL Server / PostgreSQL 练真实环境。
+                  每条语句真实执行、按结果校验判分。还能连接你自己的 MySQL / TiDB / SQL Server / PostgreSQL 练真实环境。
                 </span>
                 <span className="mt-auto inline-flex items-center pt-3 text-sm font-medium text-primary">
                   开始实操

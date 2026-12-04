@@ -45,7 +45,7 @@ export interface DbIndex {
 export const DB_GROUP_ORDER: DbGroupId[] = ["query", "join", "clean", "index", "report"]
 
 /** 数据库连接（前端视角：明文密码只在提交瞬间存在，永不回显） */
-export type DbConnType = "builtin" | "mysql" | "sqlserver" | "postgres"
+export type DbConnType = "builtin" | "mysql" | "tidb" | "sqlserver" | "postgres"
 
 export interface DbConnectionView {
   id: string
@@ -62,6 +62,7 @@ export interface DbConnectionView {
 export const DB_TYPE_META: Record<string, { name: string; defaultPort: number; note: string }> = {
   builtin: { name: "内置练习库", defaultPort: 0, note: "预置 MES 业务表与脏数据，随时可重置" },
   mysql: { name: "MySQL / MariaDB", defaultPort: 3306, note: "小厂 MES 最常见的开源库" },
+  tidb: { name: "TiDB / TiDB Cloud", defaultPort: 4000, note: "MySQL 协议兼容；免费 Starter 档，练手不用自己搭库" },
   sqlserver: { name: "SQL Server", defaultPort: 1433, note: "商业 MES 主流库，默认实例端口 1433" },
   postgres: { name: "PostgreSQL", defaultPort: 5432, note: "开源进阶选择，云上托管常见" },
 }

@@ -1,7 +1,7 @@
 #!/usr/bin/env node
 // dblab.mjs — 数据库实操营服务端执行器（由 pb_hooks 经 $os.cmd 调用）
 // 输入: argv[2] = JSON 字符串  输出: stdout 单行 JSON，永远 exit 0（错误也在 JSON 里）
-// 支持: builtin(node:sqlite 内置练习库) / mysql(mysql2) / sqlserver(mssql) / postgres(pg)
+// 支持: builtin(node:sqlite 内置练习库) / mysql(mysql2) / tidb(mysql2 + TLS，端口 4000) / sqlserver(mssql) / postgres(pg)
 // 凭据文件: LAB_DATA/db-connections.json —— 明文只落此文件（仓库外，chmod 600），列表/回显一律脱敏
 import { DatabaseSync } from "node:sqlite"
 import fs from "node:fs"
@@ -210,12 +210,18 @@ function normalize(v) {
   return v
 }
 
-// ---------- MySQL / MariaDB ----------
+// ---------- MySQL / MariaDB / TiDB ----------
+// TiDB 走 MySQL 协议：TiDB Cloud（含免费 Starter 档）强制 TLS，端口 4000，
+// 用户名必须带实例前缀（<prefix>.root）。本站直连时用系统默认 CA 校验
+// （TiDB Cloud 用公开 CA，无需自备证书文件）。
 async function execMysql(conn, statements, action) {
+  const isTidb = conn.type === "tidb"
   const mysql = await import("mysql2/promise")
   const c = await mysql.createConnection({
     host: conn.host,
-    port: Number(conn.port || 3306),
+    port: Number(conn.port || (isTidb ? 4000 : 3306)),
+    // TiDB Cloud 只接受 TLS 连接；自建 MySQL 不开 TLS，走原有逻辑
+    ...(isTidb ? { ssl: { minVersion: "TLSv1.2", rejectUnauthorized: true } } : {}),
     user: conn.username,
     password: conn.password,
     database: conn.database,
@@ -355,7 +361,7 @@ async function main() {
       map[id] = {
         id,
         label: String(c.label).slice(0, 60),
-        type: ["mysql", "sqlserver", "postgres"].includes(c.type) ? c.type : "mysql",
+        type: ["mysql", "tidb", "sqlserver", "postgres"].includes(c.type) ? c.type : "mysql",
         host: String(c.host || "").slice(0, 200),
         port: Number(c.port) || undefined,
         database: String(c.database || "").slice(0, 100),
@@ -400,7 +406,7 @@ async function main() {
         } else {
           r = execBuiltin(statements)
         }
-      } else if (conn.type === "mysql") {
+      } else if (conn.type === "mysql" || conn.type === "tidb") {
         r = await execMysql(conn, statements, action)
       } else if (conn.type === "postgres") {
         r = await execPg(conn, statements, action)
@@ -421,6 +427,7 @@ async function main() {
 
 function translateDbError(msg) {
   const m = String(msg)
+  if (/certificate|self signed|unable to verify|SSL routines|handshake failure|ERR_TLS|does not support secure connection/i.test(m)) return "TLS 握手失败：TiDB Cloud 强制 TLS 连接——确认连接类型选了 TiDB（端口 4000）、主机名按控制台 Connect 对话框填写；自建 MySQL 请改用 MySQL 类型"
   if (/ECONNREFUSED/i.test(m)) return "连接被拒绝：检查主机、端口，以及数据库是否允许外网访问"
   if (/ETIMEDOUT|ESOCKETTIMEDOUT|timeout/i.test(m)) return "连接超时：网络不通或防火墙/安全组未放行该端口"
   if (/ENOTFOUND|getaddrinfo/i.test(m)) return "主机名解析失败：检查主机地址拼写"

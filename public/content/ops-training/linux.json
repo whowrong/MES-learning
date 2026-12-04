@@ -1863,6 +1863,162 @@
         "path": "/content/labs/lx-d12.md",
         "title": "MySQL 远程连接失败：先看日志与监听，再收紧账号权限 · 题目文档"
       }
+    },
+    {
+      "id": "lx-d13",
+      "kind": "terminal",
+      "title": "TiDB Cloud 免费实例连通：按控制台参数接通，避开 TLS 与账号前缀坑",
+      "difficulty": "入门",
+      "minutes": 20,
+      "ticket": {
+        "background": "MES 演练环境的报工服务要连一台刚开好的 TiDB Cloud 免费 Starter 实例（MySQL 协议兼容），在 test 库里做一张演练表验证读写。连接参数只在控制台 Connect 对话框和演练参数文件里；口令不要写入命令或文档。",
+        "symptom": "第一次按 MySQL 老习惯连，报 TLS 错误；补上 TLS 又报 Access denied，用户名写的是裸 root。",
+        "objective": "按控制台给的参数接通 TiDB Cloud 免费 Starter 实例：端口 4000、强制 TLS、用户名带实例前缀；在 test 库完成建表写入查回，并认出免费额度用完的报错。"
+      },
+      "prompt": "ops@mes-db-01:~$",
+      "steps": [
+        {
+          "id": "s1",
+          "objective": "核对演练参数文件里的连接参数",
+          "accept": [
+            "^cat\\b.*tidb-connect"
+          ],
+          "output": "$ cat ~/tidb-connect.txt\nhost=gateway01.ap-northeast-1.prod.aws.tidbcloud.com\nport=4000\nuser=a1B2c3D4e5F6g7H8.root\ndatabase=test\n（演练占位值；真实参数以自己实例的控制台 Connect 对话框为准）",
+          "hint": "先看参数文件：主机、端口、用户名、库名四项对齐再动手。",
+          "explain": "TiDB Cloud 的连接参数都在控制台 Connect 对话框里；主机是 gateway 域名、端口 4000、用户名带实例前缀，照抄 MySQL 默认值连不上。"
+        },
+        {
+          "id": "s2",
+          "objective": "测 4000 端口通不通",
+          "accept": [
+            "^nc\\b.*4000"
+          ],
+          "output": "$ nc -vz gateway01.ap-northeast-1.prod.aws.tidbcloud.com 4000\nConnection to gateway01.ap-northeast-1.prod.aws.tidbcloud.com 4000 port [tcp/*] succeeded!",
+          "hint": "先测端口：通了再谈账号，省得把网络问题当成账号问题。",
+          "explain": "端口不通是网络与防火墙层面的事；TiDB Cloud 的 MySQL 协议端口是 4000，不是自建 MySQL 默认的 3306。"
+        },
+        {
+          "id": "s3",
+          "objective": "按 MySQL 老习惯不带 TLS 连一次，看报错",
+          "accept": [
+            "^mysql\\b.*-h\\s+gateway01\\.ap-northeast-1\\.prod\\.aws\\.tidbcloud\\.com.*-P\\s+4000"
+          ],
+          "output": "$ mysql -h gateway01.ap-northeast-1.prod.aws.tidbcloud.com -P 4000 -u 'a1B2c3D4e5F6g7H8.root' -p\nEnter password:\nERROR 2026 (HY000): SSL connection error",
+          "hint": "故意先不带 TLS 参数连一次，把报错原文记下来。",
+          "explain": "TiDB Cloud 公共端点强制 TLS；不带 TLS 的客户端会被拒绝，这是云端的安全要求，不是网络故障。"
+        },
+        {
+          "id": "s4",
+          "objective": "补上 TLS，但用户名先写裸 root，看报错",
+          "accept": [
+            "^mysql\\b.*--ssl-mode=VERIFY_IDENTITY.*-u\\s+root"
+          ],
+          "output": "$ mysql --ssl-mode=VERIFY_IDENTITY --ssl-ca=/etc/ssl/cert.pem -h gateway01.ap-northeast-1.prod.aws.tidbcloud.com -P 4000 -u root -p\nEnter password:\nERROR 1045 (28000): Access denied for user root@% (using password: YES)",
+          "hint": "这次带上 TLS，只把用户名换成裸 root，对照两次报错。",
+          "explain": "TiDB Cloud Starter 的用户名必须带实例前缀（<前缀>.root）；裸 root 在云端不存在，报 1045 是账号问题，不是 TLS 问题。"
+        },
+        {
+          "id": "s5",
+          "objective": "用带前缀的用户名加 TLS 正式连通，并查版本",
+          "accept": [
+            "^mysql\\b.*--ssl-mode=VERIFY_IDENTITY.*-u\\s+'?[A-Za-z0-9]+\\.root'?"
+          ],
+          "output": "$ mysql --ssl-mode=VERIFY_IDENTITY --ssl-ca=/etc/ssl/cert.pem -h gateway01.ap-northeast-1.prod.aws.tidbcloud.com -P 4000 -u 'a1B2c3D4e5F6g7H8.root' -p\nEnter password:\nWelcome to the MySQL monitor.  Commands end with ; or \\g.\nmysql> SELECT VERSION();\n+------------------------+\n| VERSION()              |\n+------------------------+\n| 8.0.11-TiDB-v8.5.x     |\n+------------------------+\n1 row in set (0.12 sec)",
+          "hint": "用户名、TLS、主机、端口四项一次对齐，再进库。",
+          "explain": "能进 mysql 提示符、查到版本号，说明协议层已通：8.0.11 是 MySQL 协议兼容号，TiDB-v8.5.x 是 TiDB 自身版本（补丁号随实例而变）。"
+        },
+        {
+          "id": "s6",
+          "objective": "在 test 库建一张演练表",
+          "accept": [
+            "^CREATE\\s+TABLE\\b.*mes_ping"
+          ],
+          "output": "mysql> CREATE TABLE test.mes_ping (id INT PRIMARY KEY, note VARCHAR(50));\nQuery OK, 0 rows affected (0.31 sec)",
+          "hint": "建表语句里把库名写全：test.mes_ping，别建错库。",
+          "explain": "先在 test 库做一张最小的演练表；免费 Starter 实例每月 5 GiB 行存，演练表这点数据不占额度。"
+        },
+        {
+          "id": "s7",
+          "objective": "往演练表写一行",
+          "accept": [
+            "^INSERT\\b.*INTO\\s+mes_ping"
+          ],
+          "output": "mysql> INSERT INTO test.mes_ping VALUES (1, 'mes-board ping');\nQuery OK, 1 row affected (0.08 sec)",
+          "hint": "INSERT 一行就够了，验证写得进去。",
+          "explain": "写一行是为了验证写路径：账号有写权限、表结构没问题、实例没有被额度限流。"
+        },
+        {
+          "id": "s8",
+          "objective": "把刚写的一行查回来",
+          "accept": [
+            "^SELECT\\b.*FROM\\s+mes_ping"
+          ],
+          "output": "mysql> SELECT * FROM test.mes_ping;\n+----+---------------+\n| id | note          |\n+----+---------------+\n|  1 | 'mes-board ping'       |\n+----+---------------+\n1 row in set (0.05 sec)",
+          "hint": "SELECT 查回同一行，写读闭环才算连通。",
+          "explain": "查回刚写入的行，读写闭环完成；到这一步，TiDB Cloud 免费实例就算接通了。"
+        },
+        {
+          "id": "s9",
+          "objective": "换一台额度已用完的演练实例，认出配额报错",
+          "accept": [
+            "^mysql\\b.*--ssl-mode=VERIFY_IDENTITY.*-e\\s+\"SELECT 1\""
+          ],
+          "output": "$ mysql --ssl-mode=VERIFY_IDENTITY -h gateway02.ap-northeast-1.prod.aws.tidbcloud.com -P 4000 -u 'b2C3d4E5f6G7h8I9.root' -p -e \"SELECT 1\"\nERROR: Your TiDB Cloud Starter instance has reached its free usage quota (5 GiB row storage / 50M RUs per month). New connections are refused until the quota resets next month or a spending limit is set.\n（演练模拟输出：真实报错文案以控制台提示为准）",
+          "hint": "这一步换的是另一台额度用完的演练实例；注意报错里说的是额度，不是网络。",
+          "explain": "免费额度用完会直接拒绝新连接：每实例每月 5 GiB 行存、5 GiB 列存、5000 万 RU，用完等下月重置或提高 spending limit；反复重试也连不上，别往网络方向查。"
+        },
+        {
+          "id": "s10",
+          "objective": "删掉演练表，收尾",
+          "accept": [
+            "^DROP\\s+TABLE\\b.*mes_ping"
+          ],
+          "output": "mysql> DROP TABLE test.mes_ping;\nQuery OK, 0 rows affected (0.11 sec)",
+          "hint": "演练结束删表，不留脏数据；再 exit 退出会话。",
+          "explain": "免费实例也要养成清理习惯：演练表删掉，口令不留文件；退出前确认没有在业务库里建东西。"
+        }
+      ],
+      "ambient": [
+        {
+          "pattern": "^mysql\\b.*--help",
+          "output": "mysql 客户端常用参数：--ssl-mode=VERIFY_IDENTITY（TiDB Cloud 必带）、--ssl-ca=<CA 根证书路径>、-h 主机 -P 端口 -u 用户 -p 交互输口令。"
+        },
+        {
+          "pattern": "^hostname",
+          "output": "mes-db-01（演练机；TiDB Cloud 实例在云端，地址见参数文件）"
+        }
+      ],
+      "danger": [
+        {
+          "pattern": "-p\\S+|--password\\s*=",
+          "output": "⛔ 演练拦截：不要把口令写进命令参数（会进 shell 历史和日志）；用 -p 交互输入，或走安全凭证管理器。"
+        },
+        {
+          "pattern": "--ssl-mode\\s*=\\s*DISABLED|--ssl-mode\\s+DISABLED",
+          "output": "⛔ 演练拦截：TiDB Cloud 公共端点强制 TLS，禁用 TLS 连不上；用 --ssl-mode=VERIFY_IDENTITY 连接。"
+        },
+        {
+          "pattern": "-P\\s+3306",
+          "output": "⛔ 演练拦截：TiDB Cloud 的 MySQL 协议端口是 4000，不是 3306；3306 是自建 MySQL 的默认端口。"
+        }
+      ],
+      "sop": [
+        "cat ~/tidb-connect.txt（核对主机、端口、用户名、库名）",
+        "nc -vz <主机> 4000（先测端口通不通）",
+        "不带 TLS 连一次，记下 TLS 报错原文",
+        "补上 --ssl-mode=VERIFY_IDENTITY，用户名先写裸 root，看 1045 报错",
+        "用户名改成 <前缀>.root，加 TLS 正式连通，SELECT VERSION() 验证",
+        "CREATE TABLE test.mes_ping（演练表）",
+        "INSERT 一行验证写路径",
+        "SELECT 查回同一行，读写闭环",
+        "换额度用完的演练实例复现配额报错，认出不是网络问题",
+        "DROP TABLE 清理演练表，exit 退出"
+      ],
+      "doc": {
+        "id": "lx-d13",
+        "path": "/content/labs/lx-d13.md",
+        "title": "TiDB Cloud 免费实例连通：按控制台参数接通，避开 TLS 与账号前缀坑 · 题目文档"
+      }
     }
   ]
 }

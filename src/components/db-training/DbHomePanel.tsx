@@ -59,7 +59,7 @@ export function DbHomePanel({
         <span>
           <span className="block text-sm font-bold text-foreground">SQL 工作台（自由执行）</span>
           <span className="mt-0.5 block text-[11px] text-muted-foreground">
-            在内置练习库上自由查数，或登记连接你自己的 MySQL / SQL Server / PostgreSQL 远程库
+            在内置练习库上自由查数，或登记连接你自己的 MySQL / TiDB / SQL Server / PostgreSQL 远程库
             {view.connectionCount > 0 && <b className="text-primary"> · 已存 {view.connectionCount} 个连接</b>}
           </span>
         </span>

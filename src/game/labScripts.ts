@@ -14,7 +14,7 @@ export const LAB_LLM_MODEL = "mimo-v2.6-pro"
 /** 一次演练连接的描述：只含非敏感信息 */
 export interface LabConnection {
   kind: "db" | "server"
-  /** 数据库类型：mysql / postgres / sqlserver */
+  /** 数据库类型：mysql / tidb / postgres / sqlserver（tidb 与 mysql 同属 MySQL 协议） */
   type?: string
   host?: string
   port?: string | number
@@ -297,11 +297,12 @@ export function environmentMismatch(doc: string, connection: LabConnection): str
   const text = (doc ?? "").toLowerCase()
   const wantsMysql = /mysql\s*8|mysql\s*\d/.test(text) && !/postgresql\s*\d|postgres\s*\d/.test(text.split("mysql")[0] ?? "")
   const wantsPostgres = /postgresql\s*\d|postgres\s*\d/.test(text)
+  const isMysqlFamily = connection.type === "mysql" || connection.type === "tidb"
   if (wantsMysql && connection.type === "postgres") {
     return "环境不符：题目文档按 MySQL 编写，而当前连接是 PostgreSQL。语法与函数并不通用，请确认这是同一个演练环境，或改用 MySQL 连接。"
   }
-  if (wantsPostgres && connection.type === "mysql") {
-    return "环境不符：题目文档按 PostgreSQL 编写，而当前连接是 MySQL。请确认这是同一个演练环境，或改用 PostgreSQL 连接。"
+  if (wantsPostgres && isMysqlFamily) {
+    return "环境不符：题目文档按 PostgreSQL 编写，而当前连接是 MySQL 协议库（MySQL / TiDB）。请确认这是同一个演练环境，或改用 PostgreSQL 连接。"
   }
   return null
 }

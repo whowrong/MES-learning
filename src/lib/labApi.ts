@@ -44,7 +44,7 @@ export interface SqlExecResult {
 export interface NewDbConnection {
   id?: string
   label: string
-  type: "mysql" | "sqlserver" | "postgres"
+  type: "mysql" | "tidb" | "sqlserver" | "postgres"
   host: string
   port?: number
   database: string
