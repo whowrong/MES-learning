@@ -16,6 +16,14 @@ import { TaktLine } from "./TaktLine"
 import { BatchTrace } from "./BatchTrace"
 import { ReworkLoop } from "./ReworkLoop"
 import { ShiftRotation } from "./ShiftRotation"
+import { ErpMesWms } from "./ErpMesWms"
+import { MrpExplosion } from "./MrpExplosion"
+import { OrderToShipFlow } from "./OrderToShipFlow"
+import { ShortageCalc } from "./ShortageCalc"
+import { JoinVenn } from "./JoinVenn"
+import { TransactionRollback } from "./TransactionRollback"
+import { DataCleaning } from "./DataCleaning"
+import { BottleneckLine } from "./BottleneckLine"
 
 export const ILLUSTRATIONS: Record<string, ComponentType> = {
   bom_tree: BomTree,
@@ -34,6 +42,14 @@ export const ILLUSTRATIONS: Record<string, ComponentType> = {
   batch_trace: BatchTrace,
   rework_loop: ReworkLoop,
   shift_rotation: ShiftRotation,
+  erp_mes_wms: ErpMesWms,
+  mrp_explosion: MrpExplosion,
+  order_to_ship_flow: OrderToShipFlow,
+  shortage_calc: ShortageCalc,
+  join_venn: JoinVenn,
+  transaction_rollback: TransactionRollback,
+  data_cleaning: DataCleaning,
+  bottleneck_line: BottleneckLine,
 }
 
 export {
@@ -53,6 +69,14 @@ export {
   BatchTrace,
   ReworkLoop,
   ShiftRotation,
+  ErpMesWms,
+  MrpExplosion,
+  OrderToShipFlow,
+  ShortageCalc,
+  JoinVenn,
+  TransactionRollback,
+  DataCleaning,
+  BottleneckLine,
 }
 export { ProjectLifecycle } from "./ProjectLifecycle"
 export { FactoryShape } from "./FactoryShape"
