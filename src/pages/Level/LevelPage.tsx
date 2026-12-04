@@ -67,6 +67,7 @@ export function LevelPage(p: ReturnType<typeof useLevel>) {
                 storyTotal={p.storyTotal}
                 onNext={p.nextStory}
                 onOpenTerm={p.openTermCard}
+                onBack={p.goHome}
               />
             )}
 

@@ -1,6 +1,6 @@
 // @vitest-environment jsdom
-import { afterEach, describe, expect, it } from "vitest"
-import { cleanup, render, screen } from "@testing-library/react"
+import { afterEach, describe, expect, it, vi } from "vitest"
+import { cleanup, fireEvent, render, screen } from "@testing-library/react"
 import { StoryIntro } from "../StoryIntro"
 import type { LevelDef, TermDef } from "@/content/loader"
 
@@ -36,5 +36,47 @@ describe("第五章记忆图布局", () => {
     expect(screen.getByRole("img", { name: /返工回环/ })).toBeTruthy()
     expect(container.querySelector(".sm\\:grid-cols-2.xl\\:grid-cols-3")).toBeTruthy()
     expect(container.querySelectorAll("article.min-w-0.overflow-hidden")).toHaveLength(3)
+  })
+})
+
+describe("开场剧情操作区", () => {
+  const terms = Object.fromEntries(
+    [
+      ["inventory", "inventory_count", "库存"],
+      ["lot_batch", "batch_trace", "批次追溯"],
+      ["rework", "rework_loop", "返工"],
+    ].map(([id, illustration, term]) => [
+      id,
+      { id, illustration, term, dialect: "", definition: "", example: "", knowledge_id: "" } satisfies TermDef,
+    ]),
+  ) as Record<string, TermDef>
+  const level = { chapter: 5, title: "质量与库存", story: ["剧情一", "剧情二", "剧情三"], stages: [] } as unknown as LevelDef
+
+  it("继续按钮吸底：操作区带 sticky bottom-0 常驻可见", () => {
+    const { container } = render(
+      <StoryIntro level={level} terms={terms} storyIdx={1} storyTotal={3} onNext={() => undefined} onOpenTerm={() => undefined} />,
+    )
+    expect(screen.getByRole("button", { name: "继续" })).toBeTruthy()
+    expect(container.querySelector(".sticky.bottom-0")).toBeTruthy()
+  })
+
+  it("传入 onBack 时左上角显示返回按钮，点击回章节地图", () => {
+    const onBack = vi.fn()
+    render(
+      <StoryIntro level={level} terms={terms} storyIdx={0} storyTotal={3} onNext={() => undefined} onOpenTerm={() => undefined} onBack={onBack} />,
+    )
+    const back = screen.getByRole("button", { name: "返回" })
+    expect(back).toBeTruthy()
+    // 返回按钮与“开场剧情”在同一行（卡片左上角）
+    expect(back.closest("div")).toBe(screen.getByText(/开场剧情/))
+    fireEvent.click(back)
+    expect(onBack).toHaveBeenCalledTimes(1)
+  })
+
+  it("不传 onBack 时不显示返回按钮", () => {
+    render(
+      <StoryIntro level={level} terms={terms} storyIdx={0} storyTotal={3} onNext={() => undefined} onOpenTerm={() => undefined} />,
+    )
+    expect(screen.queryByRole("button", { name: "返回" })).toBeNull()
   })
 })

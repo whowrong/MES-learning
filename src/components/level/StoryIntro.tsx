@@ -1,4 +1,4 @@
-import { ArrowRight, Clapperboard } from "lucide-react"
+import { ArrowLeft, ArrowRight, Clapperboard } from "lucide-react"
 import { Button } from "@/components/ui/button"
 import { ILLUSTRATIONS } from "@/components/illustrations"
 import type { LevelDef, TermDef } from "@/content/loader"
@@ -11,15 +11,28 @@ interface StoryIntroProps {
   storyTotal: number
   onNext: () => void
   onOpenTerm: (termId: string) => void
+  /** 回章节地图（可选；不传则不显示返回按钮） */
+  onBack?: () => void
 }
 
 /** 开场剧情：逐段展示，{{term}} 渲染成术语标注，末段按钮进入第一关 */
-export function StoryIntro({ level, terms, storyIdx, storyTotal, onNext, onOpenTerm }: StoryIntroProps) {
+export function StoryIntro({ level, terms, storyIdx, storyTotal, onNext, onOpenTerm, onBack }: StoryIntroProps) {
   const isLast = storyIdx + 1 >= storyTotal
   return (
     <section className="mx-auto max-w-3xl px-4 py-8 sm:px-6 sm:py-10">
       <div className="rounded-2xl bg-card p-5 shadow-md animate-in fade-in slide-in-from-bottom-4 duration-500 sm:p-8">
         <div className="flex items-center gap-2 text-sm text-muted-foreground">
+          {onBack && (
+            <Button
+              variant="ghost"
+              size="sm"
+              onClick={onBack}
+              className="-ml-2 shrink-0 rounded-full focus-visible:shadow-[var(--focus-ring)]"
+            >
+              <ArrowLeft className="mr-1 h-4 w-4" />
+              返回
+            </Button>
+          )}
           <Clapperboard className="h-4 w-4 text-primary" />
           开场剧情 · {storyIdx + 1} / {storyTotal}
         </div>
@@ -61,7 +74,8 @@ export function StoryIntro({ level, terms, storyIdx, storyTotal, onNext, onOpenT
             </div>
           </div>
         )}
-        <div className="mt-6 flex items-center justify-between gap-3">
+        {/* 操作区吸底：卡片再长，继续/开始闯关也常驻可见，不用滚到底才能点 */}
+        <div className="sticky bottom-0 -mx-5 -mb-5 mt-6 flex items-center justify-between gap-3 rounded-b-2xl border-t border-border/60 bg-card px-5 pb-5 pt-4 sm:-mx-8 sm:-mb-8 sm:px-8 sm:pb-8">
           <div className="flex gap-1.5" aria-hidden>
             {level.story.map((_, i) => (
               <span
