@@ -147,6 +147,8 @@ export function useDebug() {
         const expected = [
           "chapter_status", "gauges", "review_queue", "term_mastery", "review_state", "study_days",
           "interview_history", "factory_history", "ops_history", "db_history", "career_history", "last_route",
+          // 归属字段：服务端按登录账号写入，空串说明记录尚未迁移归属
+          "user",
         ]
         const rec = items[0] as Record<string, unknown>
         const missing = expected.filter((f) => rec[f] === null || rec[f] === undefined)

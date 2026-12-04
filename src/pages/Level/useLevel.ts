@@ -51,6 +51,7 @@ function normalizeRecord(raw: Partial<ProgressRecord> & { id?: string }): Progre
   const fallback = buildDefaultProgress()
   const normalized: ProgressRecord = {
     id: raw.id,
+    user: raw.user ?? undefined,
     chapter_status: raw.chapter_status ?? fallback.chapter_status,
     gauges: raw.gauges ?? fallback.gauges,
     review_queue: Array.isArray(raw.review_queue) ? raw.review_queue : [],

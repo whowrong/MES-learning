@@ -162,6 +162,8 @@ export interface GaugeValue {
 
 export interface ProgressRecord {
   id?: string
+  /** 存档归属账号（mes_users 记录 id；由服务端按登录账号强制写入，前端不传） */
+  user?: string
   chapter_status: Record<string, ChapterState>
   gauges: Record<string, GaugeValue>
   review_queue: string[]
