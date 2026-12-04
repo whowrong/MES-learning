@@ -94,7 +94,8 @@
       "dialect": "等米下锅",
       "definition": "开工前算一遍：工单需求 −（库存 + 在途）还差什么料，差的按停工风险排序。计算依据是 BOM。",
       "example": "这批椅子到装配还差 200 个脚垫，整条线只能等。",
-      "knowledge_id": "K1-11"
+      "knowledge_id": "K1-11",
+      "illustration": "shortage_calc"
     },
     {
       "id": "data_quality",
@@ -202,7 +203,8 @@
       "dialect": "一条道走到黑的生产线",
       "definition": "由传送带、管道或滑道串起来的一组工位，原料从一头进、成品从另一头出，中间不停流。产线的产出属于整条线而不是任何个人，所以报工按线级记（一个班次一条记录），不是一人报一笔。",
       "example": "饮料厂二号灌装线：洗瓶 → 灌装 → 封盖 → 贴标 → 装箱，五个工位串成一条产线。",
-      "knowledge_id": "K7-2"
+      "knowledge_id": "K7-2",
+      "illustration": "bottleneck_line"
     },
     {
       "id": "station",
@@ -210,7 +212,8 @@
       "dialect": "线上一个人的位置",
       "definition": "产线上完成一个固定动作的位置，是流水线数据采集的最小单位。整条线的产出由最慢的工位（瓶颈）决定，工位级的循环时间和停机数据就是用来找出瓶颈的。",
       "example": "装配线第 8 位装密封圈，循环 45 秒，全线其他工位都在 40 秒以内——第 8 位就是瓶颈工位。",
-      "knowledge_id": "K7-3"
+      "knowledge_id": "K7-3",
+      "illustration": "bottleneck_line"
     },
     {
       "id": "formula",
@@ -295,7 +298,8 @@
       "dialect": "客户下买单子，生产的源头",
       "definition": "客户购买产品的正式约定：买什么、买多少、什么时候交。它是 ERP 里生产计划的源头单据——MRP 运算从销售订单出发算出要生产什么、采购什么；MES 的工单通常由订单分解而来。交付日期（due_date）是车间一切优先级的最终裁判。",
       "example": "华东机械厂订购 37 台气动隔膜泵，10 月 22 日交货——这张订单会分解成泵体生产工单、装配工单，并驱动轴承、壳体的采购需求。",
-      "knowledge_id": "K8-1"
+      "knowledge_id": "K8-1",
+      "illustration": "order_to_ship_flow"
     },
     {
       "id": "mrp",
@@ -303,7 +307,8 @@
       "dialect": "系统替你算料：要交这批货，得备多少料、什么时候到",
       "definition": "Material Requirements Planning：从销售订单/预测出发，按 BOM 逐层展开算出每个子件的毛需求，再扣减现有库存与在途量得到净需求，并结合提前期倒推出「什么时候下单采购、什么时候开工生产」。核心算式：净需求 = 毛需求 −（现有库存 + 在途 − 已分配）。BOM 不准、库存不准，MRP 算出来就是垃圾——所以实施项目先洗数据再跑 MRP。",
       "example": "37 台泵 × 每台 2 个轴承 = 毛需求 74 个；库存 20 个、在途 10 个，净需求 44 个；轴承采购提前期 7 天，则最晚 7 天前下采购单。",
-      "knowledge_id": "K8-2"
+      "knowledge_id": "K8-2",
+      "illustration": "mrp_explosion"
     },
     {
       "id": "inventory_accuracy",
@@ -319,7 +324,8 @@
       "dialect": "厂里的总管账先生",
       "definition": "管订单、采购、库存、成本与财务的系统，粒度是「经营与计划」，不碰车间怎么干；它把销售订单拆成生产订单和采购申请下发给 MES。",
       "example": "销售接了 500 把椅子的订单，ERP 算出要买多少钢管、排进哪个月的产能，再把生产订单推给 MES。",
-      "knowledge_id": "K9-1"
+      "knowledge_id": "K9-1",
+      "illustration": "erp_mes_wms"
     },
     {
       "id": "wms",
@@ -327,7 +333,8 @@
       "dialect": "仓库的管家",
       "definition": "管库位分配、收货发货、盘点、拣选与批次追溯的系统，与 MES 的入库、出库、领退料指令对接，负责「东西放在哪、还在不在」。",
       "example": "MES 完工入库，WMS 给出实际库位并回写；盘点差异从 WMS 查起，别在 MES 里猜。",
-      "knowledge_id": "K9-2"
+      "knowledge_id": "K9-2",
+      "illustration": "erp_mes_wms"
     },
     {
       "id": "order_to_ship_flow",
@@ -335,7 +342,8 @@
       "dialect": "一笔生意走完全程",
       "definition": "销售订单→评审→生产订单→计划排产→工单下达→报工→检验→入库→发货开票的完整链路，实施时必须逐环节确认责任系统与数据交接点。",
       "example": "交期告急时，能立刻说清卡在哪个环节、该找哪个系统，是实施顾问最值钱的能力之一。",
-      "knowledge_id": "K9-3"
+      "knowledge_id": "K9-3",
+      "illustration": "order_to_ship_flow"
     },
     {
       "id": "data_migration",
@@ -351,7 +359,8 @@
       "dialect": "先洗干净再上桌",
       "definition": "对主数据做去重、编码统一、字段对齐、格式规范与逻辑校验，把脏数据挡在正式库之外。",
       "example": "同一台设备在三个部门有三个名字，合并成一个标准编码并保留映射表。",
-      "knowledge_id": "K9-5"
+      "knowledge_id": "K9-5",
+      "illustration": "data_cleaning"
     },
     {
       "id": "data_owner",
@@ -519,7 +528,8 @@
       "dialect": "把几张表按钥匙拼起来",
       "definition": "通过主外键把分散的表拼成可查询的结果集，是 MES 查数的主路径。",
       "example": "工单 join 报工 join 物料，得到每张工单的产出明细。",
-      "knowledge_id": "K11-1"
+      "knowledge_id": "K11-1",
+      "illustration": "join_venn"
     },
     {
       "id": "sql_index",
@@ -559,7 +569,8 @@
       "dialect": "要么全成要么全不成",
       "definition": "保证一组数据库操作原子性的机制，中途失败整体回滚，避免留下半截数据。",
       "example": "扣减库存与写台账必须放进同一个事务。",
-      "knowledge_id": "K11-6"
+      "knowledge_id": "K11-6",
+      "illustration": "transaction_rollback"
     },
     {
       "id": "linux_troubleshoot",
