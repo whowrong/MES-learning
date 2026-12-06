@@ -1,6 +1,6 @@
 import { useCallback, useEffect, useState } from "react"
 import { useNavigate } from "react-router-dom"
-import { pbFetch, getPocketBaseUrl } from "@/lib/pb"
+import { pb, pbFetch, getPocketBaseUrl } from "@/lib/pb"
 import {
   CHAPTERS,
   GAUGE_DEFS,
@@ -79,6 +79,9 @@ export function useHome() {
 
   useEffect(() => {
     let cancelled = false
+    // 上一次加载是否失败（未登录时读存档会 401）。登录成功后要自动重读，
+    // 否则“存档读取失败”会一直挂着，哪怕登录已经成功。
+    let loadFailed = false
     async function loadProgress() {
       const fallback = buildDefaultProgress()
       try {
@@ -89,6 +92,7 @@ export function useHome() {
           ? listData.items
           : []
         if (items.length > 0) {
+          loadFailed = false
           if (!cancelled) applyRecord(normalizeRecord(items[0]))
           return
         }
@@ -100,10 +104,12 @@ export function useHome() {
         })
         if (!createRes.ok) throw new Error(`HTTP ${createRes.status}`)
         const created = await createRes.json()
+        loadFailed = false
         if (!cancelled) applyRecord(normalizeRecord({ ...fallback, id: created?.id ?? created?.record?.id }))
       } catch {
         // 存档读取失败不阻塞首页：用默认值展示，给出可重试提示
         if (!cancelled) {
+          loadFailed = true
           applyRecord(fallback)
           setLoadError("存档读取失败，当前按新游戏展示；点击右上角按钮可重试。")
         }
@@ -112,8 +118,17 @@ export function useHome() {
       }
     }
     loadProgress()
+    const unsubscribeAuth = pb.authStore.onChange(() => {
+      if (!cancelled && loadFailed && pb.authStore.isValid) {
+        loadFailed = false
+        setLoadError("")
+        setLoading(true)
+        void loadProgress()
+      }
+    })
     return () => {
       cancelled = true
+      unsubscribeAuth()
     }
   }, [applyRecord])
 
