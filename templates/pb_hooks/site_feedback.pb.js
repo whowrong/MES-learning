@@ -1,5 +1,5 @@
 /// <reference path="../pb_data/types.d.ts" />
-// Public submission endpoint with a private, owner-readable feedback collection.
+// 留言板：读取公开，发表需登录；发帖人由服务端从登录账号写入，请求体里的 author 一律忽略。
 // PocketBase uses null (not an empty string) to lock normal REST API access.
 //
 // FINDINGS (2026-12-01, verified live on PocketBase 0.40.6):
@@ -23,6 +23,10 @@
 //    table (2026-12-01) so the onBootstrap migration below can re-add the
 //    fields cleanly. The collection defines only business fields
 //    (message / page_path); the core manages the system date fields.
+//
+// 2026-12-08 留言板登录改造：POST 要求 mes_users 登录（未登录 401）；
+// 服务端从 e.auth 取发帖人 id 与用户名写入 author / author_name（请求体里的
+// author 一律忽略）；新增 handled 字段供后台标记已处理。读取 GET 仍公开。
 
 onBootstrap(function (e) {
   e.next()
@@ -36,7 +40,35 @@ onBootstrap(function (e) {
     if (!existing.fields.getByName("updated")) {
       existing.fields.add(new AutodateField({ name: "updated", system: true, onCreate: true, onUpdate: true }))
     }
-    $app.save(existing)
+    // 2026-12-08：补发帖人（author 指向 mes_users）与处理状态字段。
+    var MES_USERS_ID = ""
+    try { var muCol = $app.findCollectionByNameOrId("mes_users"); if (muCol) MES_USERS_ID = String(muCol.id) } catch (_) {}
+    function hasField(name) {
+      try { return !!existing.fields.getByName(name) } catch (_) {}
+      try {
+        for (var k = 0; k < existing.fields.length; k++) {
+          if (String(existing.fields[k].name) === String(name)) return true
+        }
+      } catch (_) {}
+      return false
+    }
+    var changed = false
+    if (MES_USERS_ID && !hasField("author")) {
+      existing.fields.add(new RelationField({ name: "author", collectionId: MES_USERS_ID, cascadeDelete: false, minSelect: 0, maxSelect: 1 }))
+      changed = true
+    }
+    if (!hasField("author_name")) {
+      existing.fields.add(new Field({ name: "author_name", type: "text", max: 64 }))
+      changed = true
+    }
+    if (!hasField("handled")) {
+      existing.fields.add(new Field({ name: "handled", type: "bool" }))
+      changed = true
+    }
+    if (changed) {
+      $app.save(existing)
+      try { $app.logger().info("site_feedback upgraded: +author/author_name/handled") } catch (_) {}
+    }
     return
   } catch (_) {}
 
@@ -52,6 +84,8 @@ onBootstrap(function (e) {
       fields: [
         { name: "message", type: "text", required: true, max: 1200 },
         { name: "page_path", type: "text", max: 200 },
+        { name: "author_name", type: "text", max: 64 },
+        { name: "handled", type: "bool" },
       ],
     })
     $app.save(collection)
@@ -61,6 +95,11 @@ onBootstrap(function (e) {
 })
 
 routerAdd("POST", "/api/site_feedback", function (e) {
+  // 发帖必须登录：未登录 401；只认 mes_users 账号（superuser 也不走浏览器接口）。
+  if (!e.auth) throw new UnauthorizedError("登录后才能留言")
+  if (e.auth.isSuperuser() || e.auth.collection().name !== "mes_users") {
+    throw new ForbiddenError("MES app account required")
+  }
   var body = e.requestInfo().body || {}
   // Honeypot: answer like a successful submission, but never persist the bot's payload.
   if (String(body.website || "").trim()) return e.json(200, { ok: true })
@@ -77,6 +116,10 @@ routerAdd("POST", "/api/site_feedback", function (e) {
     var record = new Record(collection)
     record.set("message", message)
     record.set("page_path", pagePath)
+    // 发帖人只取服务端登录态，请求体里的 author 一律忽略。
+    try { record.set("author", String(e.auth.id)) } catch (_) {}
+    try { record.set("author_name", String(e.auth.get("username") || "")) } catch (_) {}
+    try { record.set("handled", false) } catch (_) {}
     $app.save(record)
     return e.json(200, { ok: true })
   } catch (err) {
@@ -85,8 +128,8 @@ routerAdd("POST", "/api/site_feedback", function (e) {
   }
 })
 
-// Guestbook: anyone can read the message list (only message / page / time are
-// exposed, no author or account info). Posting stays validated (see above);
+// Guestbook: anyone can read the message list (message / page / time / author
+// name are exposed, no account ids). Posting requires login (see above);
 // the raw collection API remains locked.
 routerAdd("GET", "/api/site_feedback", function (e) {
   try {
@@ -98,7 +141,7 @@ routerAdd("GET", "/api/site_feedback", function (e) {
     var total = $app.countRecords(collection)
     var items = []
     for (var i = 0; i < records.length; i++) {
-      items.push({ id: records[i].id, message: records[i].get("message"), page_path: records[i].get("page_path"), created: records[i].get("created") })
+      items.push({ id: records[i].id, message: records[i].get("message"), page_path: records[i].get("page_path"), created: records[i].get("created"), author_name: records[i].get("author_name") || "" })
     }
     return e.json(200, { page: page, perPage: perPage, totalItems: total, items: items })
   } catch (err) {

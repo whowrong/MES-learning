@@ -2,8 +2,9 @@ import { FormEvent, useCallback, useEffect, useState } from "react"
 import { MessageSquareText } from "lucide-react"
 import { Button } from "@/components/ui/button"
 import { getPocketBaseUrl, pbFetch } from "@/lib/pb"
+import { useMesAuth } from "@/components/MesAuthGate"
 
-type FeedbackState = "idle" | "sending" | "sent" | "error"
+type FeedbackState = "idle" | "sending" | "sent" | "error" | "need-login"
 type ListState = "loading" | "ready" | "error"
 
 type GuestbookItem = {
@@ -11,6 +12,7 @@ type GuestbookItem = {
   message: string
   page_path: string
   created: string | null
+  author_name?: string
 }
 
 function formatCreated(value: string | null): string {
@@ -21,13 +23,15 @@ function formatCreated(value: string | null): string {
 }
 
 /**
- * Public guestbook: anyone can read the message list and post a note.
+ * Public guestbook: anyone can read the message list; posting requires login.
  * Notes live in the private PocketBase collection `site_feedback` and are
  * served by the public GET /api/site_feedback route (newest first);
- * see templates/pb_hooks/site_feedback.pb.js for the backend.
+ * POST /api/site_feedback requires a mes_users login and records the author
+ * server-side; see templates/pb_hooks/site_feedback.pb.js for the backend.
  * The list failing to load never blocks submitting a note.
  */
 export function SiteFeedback() {
+  const { valid: loggedIn, setOpen: openLogin } = useMesAuth()
   const [message, setMessage] = useState("")
   const [website, setWebsite] = useState("")
   const [state, setState] = useState<FeedbackState>("idle")
@@ -52,6 +56,10 @@ export function SiteFeedback() {
 
   async function submit(event: FormEvent<HTMLFormElement>) {
     event.preventDefault()
+    if (!loggedIn) {
+      setState("need-login")
+      return
+    }
     const trimmed = message.trim()
     if (!trimmed || trimmed.length > 1200) return
     setState("sending")
@@ -61,6 +69,10 @@ export function SiteFeedback() {
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify({ message: trimmed, page_path: window.location.pathname, website }),
       })
+      if (response.status === 401) {
+        setState("need-login")
+        return
+      }
       if (!response.ok) throw new Error("feedback_submit_failed")
       setMessage("")
       setWebsite("")
@@ -82,36 +94,46 @@ export function SiteFeedback() {
           <p className="mt-1 text-sm leading-6 text-muted-foreground">哪里难懂、哪里好用，或想增加什么内容，都可以留言。</p>
         </div>
       </div>
-      <form onSubmit={submit} className="mt-4 space-y-3">
-        <label className="sr-only" htmlFor="site-feedback-message">反馈内容</label>
-        <textarea
-          id="site-feedback-message"
-          required
-          maxLength={1200}
-          rows={4}
-          value={message}
-          onChange={(event) => {
-            setMessage(event.target.value)
-            if (state !== "sending") setState("idle")
-          }}
-          placeholder="写下你的想法……"
-          className="w-full resize-y rounded-xl border border-input bg-background px-3 py-2.5 text-sm leading-6 outline-none transition placeholder:text-muted-foreground focus-visible:ring-2 focus-visible:ring-ring"
-        />
-        <label className="pointer-events-none absolute -left-[10000px] h-px w-px overflow-hidden" aria-hidden="true">
-          Website
-          <input tabIndex={-1} autoComplete="off" value={website} onChange={(event) => setWebsite(event.target.value)} />
-        </label>
-        <div className="flex flex-wrap items-center justify-between gap-3">
-          <p className="min-h-5 text-sm" role="status" aria-live="polite">
-            {state === "sent" && <span className="text-primary">谢谢你，反馈已收到！</span>}
-            {state === "error" && <span className="text-destructive">暂时没提交成功，请稍后再试。</span>}
-          </p>
-          <Button type="submit" disabled={state === "sending" || !message.trim()} className="rounded-full">
-            {state === "sending" ? "提交中…" : "提交反馈"}
+      {!loggedIn ? (
+        <div className="mt-4 flex flex-wrap items-center justify-between gap-3 rounded-xl border border-border/70 bg-background/70 px-4 py-3">
+          <p className="text-sm text-muted-foreground">登录后才能留言。</p>
+          <Button type="button" className="rounded-full" onClick={() => openLogin(true)}>
+            去登录
           </Button>
         </div>
-        <p className="text-xs text-muted-foreground">请勿填写密码、联系方式或其他敏感信息。</p>
-      </form>
+      ) : (
+        <form onSubmit={submit} className="mt-4 space-y-3">
+          <label className="sr-only" htmlFor="site-feedback-message">反馈内容</label>
+          <textarea
+            id="site-feedback-message"
+            required
+            maxLength={1200}
+            rows={4}
+            value={message}
+            onChange={(event) => {
+              setMessage(event.target.value)
+              if (state !== "sending") setState("idle")
+            }}
+            placeholder="写下你的想法……"
+            className="w-full resize-y rounded-xl border border-input bg-background px-3 py-2.5 text-sm leading-6 outline-none transition placeholder:text-muted-foreground focus-visible:ring-2 focus-visible:ring-ring"
+          />
+          <label className="pointer-events-none absolute -left-[10000px] h-px w-px overflow-hidden" aria-hidden="true">
+            Website
+            <input tabIndex={-1} autoComplete="off" value={website} onChange={(event) => setWebsite(event.target.value)} />
+          </label>
+          <div className="flex flex-wrap items-center justify-between gap-3">
+            <p className="min-h-5 text-sm" role="status" aria-live="polite">
+              {state === "sent" && <span className="text-primary">谢谢你，反馈已收到！</span>}
+              {state === "error" && <span className="text-destructive">暂时没提交成功，请稍后再试。</span>}
+              {state === "need-login" && <span className="text-destructive">请先登录再留言。</span>}
+            </p>
+            <Button type="submit" disabled={state === "sending" || !message.trim()} className="rounded-full">
+              {state === "sending" ? "提交中…" : "提交反馈"}
+            </Button>
+          </div>
+          <p className="text-xs text-muted-foreground">请勿填写密码、联系方式或其他敏感信息。</p>
+        </form>
+      )}
       <div className="mt-6 border-t border-border/70 pt-5">
         <h3 className="font-semibold text-foreground">大家的留言</h3>
         {listState === "loading" && <p className="mt-2 text-sm text-muted-foreground">留言加载中…</p>}
@@ -127,6 +149,8 @@ export function SiteFeedback() {
                 <li key={item.id} className="rounded-xl border border-border/70 bg-background/70 px-3.5 py-3">
                   <p className="whitespace-pre-wrap text-sm leading-6 text-foreground">{item.message}</p>
                   <p className="mt-1.5 text-xs text-muted-foreground">
+                    {item.author_name ? `${item.author_name}` : ""}
+                    {item.author_name && created ? " · " : ""}
                     {created}
                     {created && item.page_path ? " · " : ""}
                     {item.page_path ? `来自 ${item.page_path}` : ""}

@@ -14,6 +14,7 @@ const DbTrainingRoute = lazy(() => import("./pages/DbTraining/index.tsx"))
 const CareerPrepRoute = lazy(() => import("./pages/CareerPrep/index.tsx"))
 const DeliveryRoute = lazy(() => import("./pages/Delivery/index.tsx"))
 const SandboxRoute = lazy(() => import("./pages/Sandbox/index.tsx"))
+const AdminRoute = lazy(() => import("./pages/Admin/index.tsx"))
 
 function RouteLoading() {
   return (
@@ -48,6 +49,7 @@ function App() {
         <Route path="/career-prep" element={<CareerPrepRoute />} />
         <Route path="/delivery" element={<DeliveryRoute />} />
         <Route path="/sandbox" element={<SandboxRoute />} />
+        <Route path="/admin" element={<AdminRoute />} />
         <Route path="*" element={<HomeRoute />} />
       </Routes>
     </Suspense>

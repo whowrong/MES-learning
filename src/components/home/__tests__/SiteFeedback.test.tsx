@@ -7,13 +7,21 @@ const mocks = vi.hoisted(() => ({
   getPocketBaseUrl: vi.fn(() => "/__pb"),
 }))
 
+const authMocks = vi.hoisted(() => ({
+  valid: true,
+  setOpen: vi.fn(),
+}))
+
 vi.mock("@/lib/pb", () => mocks)
+vi.mock("@/components/MesAuthGate", () => ({ useMesAuth: () => authMocks }))
 
 import { SiteFeedback } from "../SiteFeedback"
 
 afterEach(() => {
   cleanup()
   vi.restoreAllMocks()
+  authMocks.valid = true
+  authMocks.setOpen.mockClear()
 })
 
 type GuestbookItem = { id: string; message: string; page_path: string; created: string | null }
@@ -53,6 +61,16 @@ describe("SiteFeedback", () => {
     fireEvent.change(screen.getByLabelText("反馈内容"), { target: { value: "测试反馈" } })
     fireEvent.click(screen.getByRole("button", { name: "提交反馈" }))
     expect(await screen.findByText("暂时没提交成功，请稍后再试。")).toBeTruthy()
+  })
+
+  it("hides the form when logged out and offers to open the login dialog", async () => {
+    authMocks.valid = false
+    mockGuestbook([])
+    render(<SiteFeedback />)
+    expect(await screen.findByText("登录后才能留言。")).toBeTruthy()
+    expect(screen.queryByLabelText("反馈内容")).toBeNull()
+    fireEvent.click(screen.getByRole("button", { name: "去登录" }))
+    expect(authMocks.setOpen).toHaveBeenCalledWith(true)
   })
 
   it("still accepts submissions when the list fails to load", async () => {
