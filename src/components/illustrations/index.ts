@@ -24,6 +24,8 @@ import { JoinVenn } from "./JoinVenn"
 import { TransactionRollback } from "./TransactionRollback"
 import { DataCleaning } from "./DataCleaning"
 import { BottleneckLine } from "./BottleneckLine"
+import { ApiRequestFlow } from "./ApiRequestFlow"
+import { DataFetchModes } from "./DataFetchModes"
 
 export const ILLUSTRATIONS: Record<string, ComponentType> = {
   bom_tree: BomTree,
@@ -50,6 +52,8 @@ export const ILLUSTRATIONS: Record<string, ComponentType> = {
   transaction_rollback: TransactionRollback,
   data_cleaning: DataCleaning,
   bottleneck_line: BottleneckLine,
+  api_request_flow: ApiRequestFlow,
+  data_fetch_modes: DataFetchModes,
 }
 
 export {

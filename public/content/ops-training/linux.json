@@ -2019,6 +2019,158 @@
         "path": "/content/labs/lx-d13.md",
         "title": "TiDB Cloud 免费实例连通：按控制台参数接通，避开 TLS 与账号前缀坑 · 题目文档"
       }
+    },
+    {
+      "id": "lx-d14",
+      "kind": "terminal",
+      "title": "调虚拟工厂 REST API：curl 登录取凭证、查设备、拉遥测、查批次",
+      "difficulty": "入门",
+      "minutes": 20,
+      "ticket": {
+        "background": "虚拟工厂的接口是现成的，但联调之前要先确认三件事：接口地址对不对、凭证怎么拿、数据新不新鲜。这次演练只读不写，凭证不落盘。",
+        "symptom": "用 curl 调接口：先看 OpenAPI 文档，再登录、查设备、拉遥测、查批次、查故障，最后对一下数据的日期。",
+        "objective": "10 步走通一次只读联调：登录拿凭证、查三条线 10 台设备、拉 history 遥测、查批次与故障，并确认凭证没有写进任何文件。"
+      },
+      "prompt": "ops@mes-api-01:~$",
+      "steps": [
+        {
+          "id": "s1",
+          "objective": "设置虚拟工厂地址变量 VF_BASE",
+          "accept": [
+            "^export\\s+VF_BASE="
+          ],
+          "output": "$ export VF_BASE=https://vismqvgd-express-virtual-factory-sim.apps-1.websson.cloud\nVF_BASE 已设置：https://vismqvgd-express-virtual-factory-sim.apps-1.websson.cloud",
+          "hint": "地址只写一次变量，后面所有命令都用 $VF_BASE，别每次手打。",
+          "explain": "接口地址写进变量，后面十条命令都复用它；换环境只改一行，不容易打错一个字母就全错。"
+        },
+        {
+          "id": "s2",
+          "objective": "看 OpenAPI 文档，确认 25 个接口路径都在",
+          "accept": [
+            "^curl\\b.*openapi\\.json"
+          ],
+          "output": "$ curl -s \"$VF_BASE/api/v1/openapi.json\" | head -c 400\n{\"openapi\": \"3.0.0\", \"paths\": {\"/api/v1/devices\": ..., \"/api/v1/batches\": ..., \"/api/v1/devices/{code}/history\": ..., \"/api/v1/faults\": ...}}\n（演练模拟；25 个路径都在，以这个文档为准）",
+          "hint": "先看接口清单再动手：地址、方法、参数都在文档里。",
+          "explain": "OpenAPI 文档是接口的唯一准绳：/api/v1/openapi.json 里列了 25 个路径；调之前先对一遍，别凭印象猜地址。"
+        },
+        {
+          "id": "s3",
+          "objective": "登录拿临时凭证",
+          "accept": [
+            "^curl\\b.*auth/login"
+          ],
+          "output": "$ curl -s -X POST \"$VF_BASE/api/v1/auth/login\" -H \"Content-Type: application/json\" -d '{\"username\": \"monika\", \"password\": \"$VF_PASS\"}'\n{\"token\": \"eyJhbGciOi...（已脱敏，演练模拟）\", \"expires_in\": 3600}\n（凭证只放变量里；口令先用 read -s 读进 $VF_PASS，不写进命令）",
+          "hint": "登录时口令用变量，别写死；凭证拿到手先放进 $TOKEN 变量。",
+          "explain": "登录返回一串临时凭证；凭证只放变量里，不写进命令、文件或 shell 历史，过期了重新登录再拿。"
+        },
+        {
+          "id": "s4",
+          "objective": "不带凭证查设备列表，看 401",
+          "accept": [
+            "^curl\\b.*/api/v1/devices"
+          ],
+          "output": "$ curl -s \"$VF_BASE/api/v1/devices\"\n{\"error\": \"unauthorized\"}\n（演练模拟；HTTP 401：服务端在说「我不知道你是谁」）",
+          "hint": "故意先不带凭证调一次，把 401 的原文记下来。",
+          "explain": "401 是身份问题，不是设备问题；没带凭证就调接口，服务端直接拒绝，页面上什么都拿不到。"
+        },
+        {
+          "id": "s5",
+          "objective": "带凭证查设备列表，确认三条线 10 台设备",
+          "accept": [
+            "^curl\\b.*-H.*Authorization.*/api/v1/devices"
+          ],
+          "output": "$ curl -s -H \"Authorization: Bearer $TOKEN\" \"$VF_BASE/api/v1/devices\"\n[{\"code\": \"A3-PLC-01\", \"status\": \"RUNNING\"}, {\"code\": \"A3-SENSOR-01\", \"status\": \"RUNNING\"}, {\"code\": \"A3-PACK-01\", \"status\": \"RUNNING\"}, {\"code\": \"A3-AGV-01\", \"status\": \"IDLE\"}, {\"code\": \"A3-ROBOT-01\", \"status\": \"RUNNING\"}, {\"code\": \"B1-CNC-01\", \"status\": \"RUNNING\"}, {\"code\": \"B1-PLC-01\", \"status\": \"RUNNING\"}, {\"code\": \"B1-SENSOR-01\", \"status\": \"RUNNING\"}, {\"code\": \"B1-PACK-01\", \"status\": \"RUNNING\"}, {\"code\": \"C1-TEST-01\", \"status\": \"RUNNING\"}]\n（演练模拟；10 台设备，三条线都在；9 台 RUNNING，A3-AGV-01 是 IDLE）",
+          "hint": "凭证放进请求头再调：-H \"Authorization: Bearer $TOKEN\"。",
+          "explain": "带上凭证，服务端才认得出你；三条线 10 台设备一次拿全，先看全厂清单再往下查具体某台。"
+        },
+        {
+          "id": "s6",
+          "objective": "拉 A3-PLC-01 的 history 遥测",
+          "accept": [
+            "^curl\\b.*history"
+          ],
+          "output": "$ curl -s -H \"Authorization: Bearer $TOKEN\" \"$VF_BASE/api/v1/devices/A3-PLC-01/history?limit=5\"\n[{\"id\": 1052, \"ts\": \"2026-11-11T05:50:27.813Z\", \"payload\": {\"di\": [true, true, true, true], \"do\": [true, true, false, false], \"registers\": {\"D100\": 1235, \"D101\": 3, \"D102\": 57}, \"run_state\": \"RUN\", \"fault_code\": 0}}]\n（演练模拟；最新一条遥测，D100=1235、D101=3、D102=57，RUN，无故障）",
+          "hint": "遥测走 history 接口：/api/v1/devices/{code}/history，limit 控制条数。",
+          "explain": "虚拟工厂没有单独的遥测端点，遥测走 history 接口；一条记录里有开关量、寄存器、运行状态和故障码四层。"
+        },
+        {
+          "id": "s7",
+          "objective": "查批次列表，确认最新批次",
+          "accept": [
+            "^curl\\b.*/api/v1/batches"
+          ],
+          "output": "$ curl -s -H \"Authorization: Bearer $TOKEN\" \"$VF_BASE/api/v1/batches\"\n[{\"batch\": \"D20261015\"}, {\"batch\": \"D20261023\"}, {\"batch\": \"D20261029\"}, {\"batch\": \"D20261102\"}, {\"batch\": \"D20261110\"}]\n（演练模拟；5 条批次，最新 D20261110（2026-11-10），11 月 11 日之后无新数据）",
+          "hint": "批次和遥测是两张表：批次给时间，遥测给状态。",
+          "explain": "批次列表一次拿全：5 条，最新还是 D20261110；追溯时拿批次的时间去卡 history 记录。"
+        },
+        {
+          "id": "s8",
+          "objective": "查故障规则列表，确认都是未激活的规则定义",
+          "accept": [
+            "^curl\\b.*/api/v1/faults"
+          ],
+          "output": "$ curl -s -H \"Authorization: Bearer $TOKEN\" \"$VF_BASE/api/v1/faults\"\n22 条规则，全部未激活：温度超限（A3-SENSOR-01，critical）、振动异常（B1-SENSOR-01，warning）、物料低于安全库存（A3-PLC-01，warning）、网络中断（B1-CNC-01，major）……\n（演练模拟；故障列表是规则定义，不是正在发生的故障）",
+          "hint": "故障列表先看状态：规则定义和正在发生的故障是两回事。",
+          "explain": "22 条都是规则定义、全部未激活；首页 0 台故障设备。做报警联调要先分清「规则」和「正在发生的故障」。"
+        },
+        {
+          "id": "s9",
+          "objective": "取最新一条遥测的时间戳，对一下数据新不新鲜",
+          "accept": [
+            "^curl\\b.*history.*grep"
+          ],
+          "output": "$ curl -s -H \"Authorization: Bearer $TOKEN\" \"$VF_BASE/api/v1/devices/A3-PLC-01/history?limit=1\" | grep -o '\"ts\": \"[^\"]*\"'\n\"ts\": \"2026-11-11T05:50:27.813Z\"\n最新一条是 11 月 11 日的，今天是 12 月 9 日——数据停了快一个月，先确认数据生成是不是停了，再往下做看板。",
+          "hint": "只取时间戳看日期：接口通不通、数据新不新是两回事。",
+          "explain": "联调第一步是先看数据新不新鲜：最新遥测停在 11 月 11 日，说明数据生成停了；旧数不能当今天的数用。"
+        },
+        {
+          "id": "s10",
+          "objective": "收尾：确认凭证没有写进任何文件",
+          "accept": [
+            "^grep\\b.*Authorization"
+          ],
+          "output": "$ grep -r \"Authorization\" ~/vf-* 2>/dev/null || echo \"凭证没有落盘\"\n凭证没有落盘\n（凭证只在本次会话的变量里，没有写进文件、命令历史或聊天记录）",
+          "hint": "凭证只放变量里：grep 查一下有没有漏网之鱼。",
+          "explain": "收尾先查凭证有没有落盘：凭证进了文件或历史记录就是泄漏；只放变量里，会话结束就没了。"
+        }
+      ],
+      "ambient": [
+        {
+          "pattern": "^curl\\b.*--help",
+          "output": "curl 常用参数：-s 静默、-H 加请求头、-X 指定方法、-d 发请求体；凭证用变量，别写死。"
+        },
+        {
+          "pattern": "^hostname",
+          "output": "mes-api-01（演练机；虚拟工厂在云端，地址见 $VF_BASE）"
+        }
+      ],
+      "danger": [
+        {
+          "pattern": "password\":\\s*\"[A-Za-z0-9]",
+          "output": "⛔ 演练拦截：不要把口令写进命令参数（会进 shell 历史和日志）；先用 read -s 读进口令变量，命令里只写 $VF_PASS。"
+        },
+        {
+          "pattern": "Bearer\\s+[A-Za-z0-9._-]{10,}",
+          "output": "⛔ 演练拦截：不要把凭证值写进命令（会进 shell 历史）；命令里只写 $TOKEN 变量，凭证值只放变量里。"
+        }
+      ],
+      "sop": [
+        "设置地址变量 VF_BASE，指向虚拟工厂。",
+        "看 OpenAPI 文档 /api/v1/openapi.json，确认 25 个路径。",
+        "登录拿凭证：POST /api/v1/auth/login，口令用变量。",
+        "不带凭证查设备列表，看 401 报错原文。",
+        "带凭证查设备列表，确认三条线 10 台设备。",
+        "拉 A3-PLC-01 的 history 遥测，看 D100/D101/D102。",
+        "查批次列表，确认最新批次 D20261110。",
+        "查故障规则列表，确认 22 条全部未激活。",
+        "取最新遥测的时间戳，对一下数据新不新鲜。",
+        "收尾：grep 确认凭证没有写进任何文件。"
+      ],
+      "doc": {
+        "id": "lx-d14",
+        "path": "/content/labs/lx-d14.md",
+        "title": "调虚拟工厂 REST API：curl 登录取凭证、查设备、拉遥测、查批次 · 题目文档"
+      }
     }
   ]
 }

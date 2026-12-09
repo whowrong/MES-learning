@@ -587,6 +587,56 @@
       "definition": "脚本里显式检查返回码与错误输出，遇错中止并留下上下文，避免错误被静默吞掉。",
       "example": "备份脚本先判断磁盘挂载是否成功，失败立即退出并告警。",
       "knowledge_id": "K11-8"
+    },
+    {
+      "id": "rest_api",
+      "term": "REST API",
+      "dialect": "按地址问、拿 JSON 的取数方式",
+      "definition": "一种用 HTTP 请求按固定地址取数/送数的方式：客户端发一个 GET 请求，服务端回一包 JSON；每个地址对应一种业务对象（设备列表、遥测、批次）。",
+      "example": "GET /api/v1/devices 拿回三条线 10 台设备的清单；GET /api/v1/devices/A3-PLC-01/history?limit=100 拿回这台 PLC 最近 100 条遥测。",
+      "knowledge_id": "K10-13",
+      "illustration": "api_request_flow"
+    },
+    {
+      "id": "bearer_token",
+      "term": "Bearer 令牌",
+      "dialect": "随身带的临时通行证",
+      "definition": "登录后服务端发的一串临时凭证；调接口时把它放在请求头 Authorization 里，服务端认得出你是谁、允不允许你查；过期了要重新登录再拿。",
+      "example": "POST /api/v1/auth/login 拿到凭证后，调 /api/v1/devices 时在请求头里带上它；没带或过期了，服务端回 401。",
+      "knowledge_id": "K10-14"
+    },
+    {
+      "id": "webhook",
+      "term": "Webhook",
+      "dialect": "对方有事主动推过来",
+      "definition": "一种反向通知：你先给对方一个接收地址，对方有事件（设备故障、批次完成）就主动把一包 JSON 推到这个地址；不用你反复去问。",
+      "example": "虚拟工厂的外部 MES Webhook 推送默认关闭；打开并配好接收端后，设备故障一发生，MES 侧就能收到一条推送。",
+      "knowledge_id": "K10-15",
+      "illustration": "data_fetch_modes"
+    },
+    {
+      "id": "telemetry",
+      "term": "遥测数据",
+      "dialect": "设备定时上报的状态数",
+      "definition": "设备按时间上报的一组状态数值：开关量（di/do）、寄存器值、运行状态、故障码；MES 靠它知道设备现在怎么样。",
+      "example": "A3-PLC-01 最新一条遥测（2026-11-11T05:50:27Z）：di 全是 true，寄存器 D100=1235、D101=3、D102=57，run_state 是 RUN，fault_code 是 0。",
+      "knowledge_id": "K10-16"
+    },
+    {
+      "id": "mqtt",
+      "term": "MQTT",
+      "dialect": "按主题订阅收消息",
+      "definition": "一种发布-订阅消息协议：设备把消息发到某个主题，订阅了这个主题的客户端自动收到；适合多设备采数，不用每台都轮询。",
+      "example": "订阅 factory/devices/# 就能收到全部设备的状态消息；# 是多级通配，代表这个主题下所有子主题。",
+      "knowledge_id": "K10-17"
+    },
+    {
+      "id": "dev_script",
+      "term": "二次开发脚本",
+      "dialect": "定时拉数、存库、算看板的小程序",
+      "definition": "为 MES 写的一段小程序：定时调接口拉设备数据，写进本地库，再算出设备状态画成看板；是实施岗把系统接起来的基本功。",
+      "example": "一个 30 行的 Python 脚本：每分钟调一次 history 接口，把 A3-PLC-01 的读数写进 SQLite，再用 SQL 查出最近 10 条。",
+      "knowledge_id": "K11-9"
     }
   ]
 }

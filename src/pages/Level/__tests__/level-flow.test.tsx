@@ -13,6 +13,7 @@ import ch2Json from "../../../../public/content/levels/ch2.json"
 import ch3Json from "../../../../public/content/levels/ch3.json"
 import ch4Json from "../../../../public/content/levels/ch4.json"
 import ch5Json from "../../../../public/content/levels/ch5.json"
+import ch7Json from "../../../../public/content/levels/ch7.json"
 import levelIndexJson from "../../../../public/content/levels/index.json"
 import termsJson from "../../../../public/content/terms.json"
 import type { ReactNode } from "react"
@@ -22,6 +23,7 @@ const ch2: unknown = ch2Json
 const ch3: unknown = ch3Json
 const ch4: unknown = ch4Json
 const ch5: unknown = ch5Json
+const ch7: unknown = ch7Json
 const termsData: unknown = termsJson
 
 function jsonRes(data: unknown): Response {
@@ -146,6 +148,7 @@ beforeEach(() => {
     if (url.includes("levels/index.json")) return jsonRes(levelIndexJson)
     if (url.includes("levels/ch4.json")) return jsonRes(ch4)
     if (url.includes("levels/ch5.json")) return jsonRes(ch5)
+    if (url.includes("levels/ch7.json")) return jsonRes(ch7)
     if (url.includes("levels/ch3.json")) return jsonRes(ch3)
     if (url.includes("levels/ch2.json")) return jsonRes(ch2)
     if (url.includes("levels/ch1.json")) return jsonRes(ch1)
@@ -531,6 +534,43 @@ describe("第五章内容加载", () => {
     })
     await waitFor(() => expect(latest.phase).toBe("result"))
     expect(latest.chapterState["5"]).toBe("cleared")
+    // 通关第 5 章解锁第 7 章（第 6 章是交付路由卡片，不参与解锁链）
+    expect(latest.chapterState["7"]).toBe("open")
+    expect(fetchMockCalls().some((call) => call.method === "PATCH")).toBe(true)
+  })
+})
+
+describe("第七章内容加载", () => {
+  it("从内容索引加载可玩的接口与二次开发关卡及所有阶段", async () => {
+    await bootstrap(7)
+    expect(latest.level?.chapter).toBe(7)
+    expect(latest.level?.title).toBe("写接口搞二次开发")
+    expect(latest.phase).toBe("story")
+    expect(latest.level?.stages.map((stage) => stage.type)).toEqual(["match", "judge", "quiz", "fill", "sort"])
+    expect(latest.level?.stages.find((stage) => stage.type === "match")?.quotes.length).toBe(14)
+    expect(latest.level?.stages.find((stage) => stage.type === "quiz")?.questions.length).toBe(8)
+    expect(latest.level?.stages.find((stage) => stage.type === "fill")?.questions.length).toBe(6)
+    expect(latest.level?.stages.find((stage) => stage.type === "sort")?.steps.length).toBe(7)
+  })
+
+  it("完成第七章全部题型后正常结算并保存通关状态", async () => {
+    await bootstrap(7)
+    await playStory()
+    playMatchAllCorrect()
+    await act(async () => {
+      fireEvent.click(screen.getByRole("button", { name: "进入下一关：真假鉴定" }))
+    })
+    await playJudgeAllCorrect()
+    await playQuizAllCorrect()
+    await playFillAllCorrect()
+    expect(latest.phase).toBe("sort")
+
+    playSortAllCorrect()
+    await act(async () => {
+      fireEvent.click(screen.getByRole("button", { name: /完成本章 · 查看结算/ }))
+    })
+    await waitFor(() => expect(latest.phase).toBe("result"))
+    expect(latest.chapterState["7"]).toBe("cleared")
     expect(fetchMockCalls().some((call) => call.method === "PATCH")).toBe(true)
   })
 })

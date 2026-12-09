@@ -82,6 +82,16 @@ export const CHAPTERS: ChapterDef[] = [
     playable: false,
     route: "/delivery",
   },
+  {
+    id: 7,
+    title: "写接口搞二次开发",
+    scene: "从设备到看板",
+    story:
+      "MES 不是孤岛：设备数据怎么进 MES、MES 的指令怎么发下去，中间靠的是接口。拿自己的虚拟工厂练手——登录、拉遥测、落库、画看板，再把故障推回去报警。",
+    tags: ["REST API", "遥测", "Webhook", "二次开发", "落库"],
+    lockedTip: "这一章对接真实的虚拟工厂接口：登录拿凭证、查设备列表、拉 history 遥测、查批次，再写一个 Python 小程序把数据落库算成看板。",
+    playable: true,
+  },
 ]
 
 export interface GaugeDef {

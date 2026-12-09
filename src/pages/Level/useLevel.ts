@@ -524,7 +524,10 @@ export function useLevel() {
     const nextGauges = applyGaugeDeltas(gauges, deltas)
     const nextChapterState = { ...chapterState }
     nextChapterState[String(level.chapter)] = "cleared"
-    const nextCh = CHAPTERS.find((c) => Number(c.id) === Number(level.chapter) + 1)
+    // 解锁下一个可玩章节（跳过只走路由的章节：第 6 章是交付路由卡片，通关第 5 章后解锁第 7 章）
+    const nextCh = CHAPTERS.filter((c) => c.playable && Number(c.id) > Number(level.chapter)).sort(
+      (a, b) => Number(a.id) - Number(b.id),
+    )[0]
     if (nextCh?.playable && (nextChapterState[String(nextCh.id)] ?? "locked") === "locked") {
       nextChapterState[String(nextCh.id)] = "open"
     }
