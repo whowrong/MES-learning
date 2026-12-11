@@ -125,6 +125,7 @@ export function validateCareerTrack(track: CareerTrack): CareerTrack {
   }
   for (const q of track.questions) {
     if (!q.id) throw new Error(`赛道 ${track.trackId} 有题缺 id`)
+    if (!q.prompt || q.prompt.trim().length === 0) throw new Error(`题 ${q.id} 缺题干 prompt（题干字段为 prompt，写成 question 会导致题干空白）`)
     if (q.type !== "single" && q.type !== "multiple" && q.type !== "judge") {
       throw new Error(`题 ${q.id} 的 type 非法: ${String(q.type)}`)
     }
