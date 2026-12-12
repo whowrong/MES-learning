@@ -42,7 +42,7 @@ export function HeroIntro({ loading, streak, onContinue, onDebug }: HeroIntroPro
         <p className="mt-6 max-w-2xl text-base leading-7 text-muted-foreground">
           你是刚入职的实施顾问。不懂工厂没关系——每一次决策都会看到真实车间后果，
           每一道错题都配「现实工厂会怎样 / 系统数据会怎样 / 顾问该怎么做」三句话解释。
-          六章闯关走完，你能用人话向面试官讲清工单从下达到入库的完整链路。
+          七章闯关走完，你能用人话向面试官讲清工单从下达到入库、再到设备数据进 MES 的完整链路。
         </p>
         <div className="mt-8 flex flex-wrap items-center gap-4">
           <Button

@@ -20,6 +20,9 @@ const KNOWLEDGE_DOMAINS: Record<string, string> = {
   K6: "上线陪产",
   K7: "厂型认知",
   K8: "数据库实操",
+  K9: "实施与交付",
+  K10: "产线现场信息化",
+  K11: "通用底座",
 }
 
 export type GlossaryMode = "browse" | "review" | "done"
@@ -149,7 +152,7 @@ export function useGlossary() {
       if (st && st.level >= 3) g.mastered++
       else if (st && st.level > 0) g.learning++
     }
-    const list = Object.values(groups).sort((a, b) => a.code.localeCompare(b.code))
+    const list = Object.values(groups).sort((a, b) => Number(a.code.slice(1)) - Number(b.code.slice(1)))
     return list
   }, [terms, reviewState])
 

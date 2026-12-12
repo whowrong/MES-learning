@@ -24,7 +24,7 @@ export function ChapterMap({ chapters, chapterState, onOpen }: ChapterMapProps) 
       <div className="mx-auto max-w-6xl px-4 sm:px-6">
         <h2 className="text-2xl font-bold text-foreground">实施路线图</h2>
         <p className="mt-1 text-sm text-muted-foreground">
-          六个章节就是一条真实的 MES 实施项目生命周期——从进厂调研到上线陪产。
+          七个章节就是一条真实的 MES 实施项目生命周期——从进厂调研到上线陪产，再到写接口搞二次开发。
         </p>
         <div className="mt-6 grid gap-4 lg:grid-cols-3">
           {chapters.map((ch, idx) => {
