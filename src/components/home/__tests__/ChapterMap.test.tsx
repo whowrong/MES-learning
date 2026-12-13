@@ -15,12 +15,13 @@ describe("ChapterMap chapter availability", () => {
     )
 
     expect(screen.getByText("质量与库存")).toBeTruthy()
-    expect(screen.getByText("施工中")).toBeTruthy()
+    expect(screen.getByText("未解锁")).toBeTruthy()
+    expect(screen.queryByText("施工中")).toBeNull()
     expect(screen.queryByText("可进入")).toBeNull()
 
     rerender(<ChapterMap chapters={[chapter5]} chapterState={{ "5": "open" }} onOpen={onOpen} />)
     expect(screen.getByText("可进入")).toBeTruthy()
-    expect(screen.queryByText("施工中")).toBeNull()
+    expect(screen.queryByText("未解锁")).toBeNull()
   })
 
   it("opens the chapter when selected, leaving navigation control to the caller", () => {

@@ -64,7 +64,7 @@ export function ChapterMap({ chapters, chapterState, onOpen }: ChapterMapProps) 
                     {st === "open" && <Badge className="rounded-full bg-primary text-primary-foreground">可进入</Badge>}
                     {st === "locked" && (
                       <Badge variant="outline" className="rounded-full text-muted-foreground">
-                        <Lock className="mr-1 h-3 w-3" />施工中
+                        <Lock className="mr-1 h-3 w-3" />{ch.playable ? "未解锁" : "施工中"}
                       </Badge>
                     )}
                   </div>

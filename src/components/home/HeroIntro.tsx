@@ -60,7 +60,7 @@ export function HeroIntro({ loading, streak, onContinue, onDebug }: HeroIntroPro
               连续学习 {streak} 天
             </span>
           )}
-          <p className="text-sm text-muted-foreground">剧情章节持续更新：调研 · 洗数据 · 建模 · 执行报工，四章可玩</p>
+          <p className="text-sm text-muted-foreground">七章内容已全部上线：调研 · 洗数据 · 建模 · 执行报工 · 质量库存 · 上线陪产 · 接口二次开发</p>
         </div>
       </div>
     </section>
