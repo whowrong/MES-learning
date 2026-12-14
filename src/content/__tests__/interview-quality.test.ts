@@ -67,4 +67,11 @@ describe("面试题库结构校验", () => {
       expect(index.rankTexts[rank], `缺 ${rank} 档评语`).toBeTruthy()
     }
   })
+
+  it("rankTexts 全档共用，评语不得写死某一档身份（实习档拿到 S 不能被叫校招生）", () => {
+    const index = indexJson as { rankTexts: Record<string, string> }
+    for (const [rank, text] of Object.entries(index.rankTexts)) {
+      expect(text, `${rank} 档评语写死了某一档身份: ${text}`).not.toMatch(/校招生|实习生|社招生/)
+    }
+  })
 })

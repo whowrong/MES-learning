@@ -19,6 +19,7 @@ const levelModules = import.meta.glob("../../../public/content/levels/ch*.json",
 interface AnyStage {
   id: string
   type: string
+  intro?: string
   concepts?: string[]
   quotes?: Array<{ id: string; text: string; answer: string; term_ids: string[]; feedback: Record<string, string> }>
   questions?: Array<{ id: string; prompt: string; options: Array<{ id: string; text: string }>; answer: string; term_ids: string[]; feedback: Record<string, string> }>
@@ -94,6 +95,12 @@ describe("内容红线：结构完整性", () => {
         })
       }
       if (st.type === "match") {
+        it(`ch${level.chapter} ${st.id} intro 写明的概念个数与 concepts 实际个数一致`, () => {
+          const m = (st.intro ?? "").match(/(\d+)\s*个概念/)
+          if (m) {
+            expect(Number(m[1]), `intro 写 ${m[1]} 个概念，concepts 实际 ${st.concepts!.length} 个`).toBe(st.concepts!.length)
+          }
+        })
         it(`ch${level.chapter} ${st.id} 所有 answer 都在 concepts 里`, () => {
           for (const q of st.quotes ?? []) {
             expect(st.concepts!.includes(q.answer), `${q.id} 的 answer ${q.answer} 不在 concepts`).toBe(true)
