@@ -16,6 +16,7 @@ import {
 import {
   detectDangerousSql,
   judgeTaskResult,
+  stateDiffHint,
   rankForDbScore,
   scoreByAttempts,
   scoreTaskGroup,
@@ -319,7 +320,8 @@ export function useDbTraining() {
         setExecError(r.error || "校验执行失败")
         return
       }
-      const v = judgeTaskResult((r.rows ?? []) as unknown[][], task.check.expect, task.check.unorderedTieColumns)
+      const judged = judgeTaskResult((r.rows ?? []) as unknown[][], task.check.expect, task.check.unorderedTieColumns)
+      const v = judged.passed ? judged : { ...judged, diffHint: stateDiffHint((r.rows ?? []) as unknown[][], task.check.expect) }
       const attempts = checkAttempts + 1
       setCheckAttempts(attempts)
       setVerdict(v)

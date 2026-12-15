@@ -7,6 +7,7 @@ import {
   normalizeCell,
   scoreByAttempts,
   scoreTaskGroup,
+  stateDiffHint,
   rankForDbScore,
 } from "../dbTraining"
 
@@ -146,5 +147,15 @@ describe("SQL 安全检测", () => {
   it("注释不能绕过危险语句确认弹窗", () => {
     expect(detectDangerousSql("-- 清库\nDROP TABLE items", false)[0].label).toContain("DROP")
     expect(detectDangerousSql("/* x */ DELETE FROM work_orders", false)[0].label).toContain("DELETE")
+  })
+})
+
+describe("stateDiffHint 库状态校验提示", () => {
+  it("说清校验值与期望，不套用结果题的计算口径话术", () => {
+    const h = stateDiffHint([[0]], [[1]])
+    expect(h).toContain("还没达到目标状态")
+    expect(h).toContain("校验值「0」")
+    expect(h).toContain("期望「1」")
+    expect(h).not.toContain("计算口径")
   })
 })

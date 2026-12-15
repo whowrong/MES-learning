@@ -84,6 +84,16 @@ describe("数据库实操营内容红线", () => {
     })
   }
 
+  it("索引组校验只认表与列顺序，不认死参考答案的索引名（题面没规定名字，名字自取必须能过）", () => {
+    const bank = banks().find((b) => b.bank.group === "index")!.bank
+    const want: Record<string, string> = { "db-i1": "status,plan_start", "db-i2": "wo_no,report_time" }
+    for (const task of bank.tasks) {
+      expect(task.check.sql, `${task.id} 校验不得按索引名判定`).not.toMatch(/name\s*=\s*'idx_/)
+      expect(task.check.sql, `${task.id} 校验应按列顺序核实`).toContain(want[task.id])
+      expect(task.goal, `${task.id} 题面应说明索引名自取`).toContain("索引名自取")
+    }
+  })
+
   it("清洗组与索引组必须全部是 state 模式（真的动手改库 / 建索引改库结构），查询/关联/报表组必须全部是 result 模式", () => {
     for (const { bank } of banks()) {
       for (const task of bank.tasks) {

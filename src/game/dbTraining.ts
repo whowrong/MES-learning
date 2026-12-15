@@ -98,6 +98,12 @@ export function judgeTaskResult(
   return { passed: true, diffHint: "" }
 }
 
+/** state 模式（清洗/建索引）未通过提示：说清库还没到目标状态，不套用结果题的「计算口径」话术 */
+export function stateDiffHint(rows: unknown[][], expect: unknown[][]): string {
+  const flat = (r: unknown[][]) => r.flat().map(normalizeCell).join("、")
+  return `练习库还没达到目标状态：校验值「${flat(rows)}」，期望「${flat(expect)}」。对照上面的目标，检查你真正点过「执行」的语句——只写在编辑器里没执行、或改错了表/列，都不会让库变样。`
+}
+
 /** 提交次数计分：第 1 次提交校验通过 100 / 第 2 次 80 / 第 3 次及以后或看答案 60 */
 export function scoreByAttempts(checkAttempts: number, viewedAnswer: boolean): number {
   if (viewedAnswer) return 60

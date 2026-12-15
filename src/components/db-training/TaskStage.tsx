@@ -71,7 +71,7 @@ export function TaskStage({
           <span className="rounded-full border border-border px-2 py-0.5 text-[10px] text-muted-foreground">{task.difficulty}</span>
           <span className="rounded-full border border-border px-2 py-0.5 text-[10px] text-muted-foreground">约 {task.minutes} 分钟</span>
           {isStateMode && (
-            <span className="rounded-full bg-primary/10 px-2 py-0.5 text-[10px] font-semibold text-primary">清洗实操 · 真的会改库</span>
+            <span className="rounded-full bg-primary/10 px-2 py-0.5 text-[10px] font-semibold text-primary">{view.groupName.includes("索引") ? "索引实操 · 真的会改库结构" : "清洗实操 · 真的会改库"}</span>
           )}
         </div>
         <p className="mt-2 text-xs leading-relaxed text-muted-foreground">{task.scene}</p>
