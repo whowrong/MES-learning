@@ -199,7 +199,7 @@ export function useLevel() {
         const fillSt = levelDef.stages.find((s) => s.type === "fill")
         if (fillSt && fillSt.type === "fill")
           setRoundFill(pickRound(fillSt.questions, fillSt.perRound).map(shuffleQuestionOptions))
-        // 真假鉴定：从 match 题库衍生（每句 2 道判断，组合随机）
+        // 真假鉴定：从 match 题库衍生（每句 1 道判断，对/错均衡，组合随机）
         const judgeSt = levelDef.stages.find((s) => s.type === "judge")
         if (judgeSt && judgeSt.type === "judge") {
           const srcId = judgeSt.sourceStageId ?? "match"

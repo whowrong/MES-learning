@@ -92,7 +92,7 @@ export interface FillStageDef {
 }
 
 /**
- * 真假鉴定：从 match 题库自动衍生（每句引语出「对/错」两道配对题），
+ * 真假鉴定：从 match 题库自动衍生（每句引语出一道配对题，半数对、半数错），
  * 无需手写题目，组合随机、重玩不重样。
  */
 export interface JudgeStageDef {
@@ -100,7 +100,7 @@ export interface JudgeStageDef {
   type: "judge"
   title: string
   intro: string
-  /** 每局抽取的引语句数（每句衍生 2 道判断） */
+  /** 每局抽取的引语句数（每句衍生 1 道判断，即每局题数） */
   perRound?: number
   /** 素材来源的 match 关 id（缺省 "match"） */
   sourceStageId?: string

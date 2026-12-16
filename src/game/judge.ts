@@ -136,9 +136,11 @@ export interface JudgeProblem {
 
 /**
  * 从 match 题库衍生真假鉴定题：
- * 随机抽 perRound 句话，每句出两道——正确配对（答「对」）+ 随机错误配对（答「错」），
- * 全部打乱。素材全部来自人工把关过的引语，不会产生新的奇怪题目；
- * 组合数 = C(题库, perRound) × 每句的错误配对选择数，重玩几乎不重样。
+ * 随机抽 perRound 句话，每句出一道——半数正确配对（答「对」）、半数随机错误配对（答「错」），
+ * 对/错数量均衡（奇数句时多出的一道随机归边，避免全对/全错可蒙），全部打乱。
+ * （2026-12-16 松本要求真假鉴定题量减半：原每句出两道、同句重复出现，现每句一道。）
+ * 素材全部来自人工把关过的引语，不会产生新的奇怪题目；
+ * 组合数 = C(题库, perRound) × 对/错分配 × 每句的错误配对选择数，重玩几乎不重样。
  */
 export function deriveJudgeProblems(
   quotes: JudgeSourceQuote[],
@@ -151,33 +153,37 @@ export function deriveJudgeProblems(
     ;[shuffled[i], shuffled[j]] = [shuffled[j], shuffled[i]]
   }
   const picked = shuffled.slice(0, Math.min(perRound, shuffled.length))
-  const problems: JudgeProblem[] = []
-  for (const q of picked) {
-    problems.push({
-      id: `${q.id}-${q.answer}-yes`,
-      quoteId: q.id,
-      quoteText: q.text,
-      conceptId: q.answer,
-      isMatch: true,
-      answer: "yes",
-      term_ids: q.term_ids,
-      feedback: q.feedback,
-      actualConceptId: q.answer,
-    })
+  // 对/错均衡：半数答「对」、半数答「错」
+  const yesCount =
+    Math.floor(picked.length / 2) + (picked.length % 2 === 1 && Math.random() < 0.5 ? 1 : 0)
+  const problems: JudgeProblem[] = picked.map((q, idx) => {
+    if (idx < yesCount) {
+      return {
+        id: `${q.id}-${q.answer}-yes`,
+        quoteId: q.id,
+        quoteText: q.text,
+        conceptId: q.answer,
+        isMatch: true,
+        answer: "yes" as const,
+        term_ids: q.term_ids,
+        feedback: q.feedback,
+        actualConceptId: q.answer,
+      }
+    }
     const others = concepts.filter((c) => c !== q.answer)
     const wrongConcept = others.length > 0 ? others[Math.floor(Math.random() * others.length)] : q.answer
-    problems.push({
+    return {
       id: `${q.id}-${wrongConcept}-no`,
       quoteId: q.id,
       quoteText: q.text,
       conceptId: wrongConcept,
       isMatch: false,
-      answer: "no",
+      answer: "no" as const,
       term_ids: q.term_ids,
       feedback: q.feedback,
       actualConceptId: q.answer,
-    })
-  }
+    }
+  })
   // 打乱出题顺序
   for (let i = problems.length - 1; i > 0; i--) {
     const j = Math.floor(Math.random() * (i + 1))

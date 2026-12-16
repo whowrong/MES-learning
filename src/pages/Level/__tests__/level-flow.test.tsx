@@ -169,7 +169,7 @@ afterEach(() => {
 })
 
 describe("第一章全流程（黑屏回归）", () => {
-  it("story → 本局抽 12 条全对提交 → 进入真假鉴定（衍生 12 题）", async () => {
+  it("story → 本局抽 12 条全对提交 → 进入真假鉴定（衍生 6 题）", async () => {
     await bootstrap()
     expect(latest.phase).toBe("story")
     await playStory()
@@ -190,8 +190,8 @@ describe("第一章全流程（黑屏回归）", () => {
       fireEvent.click(nextBtn)
     })
     expect(latest.phase).toBe("judge")
-    // 鉴定题从题库衍生：6 句 × 2 = 12 题
-    expect(latest.judgeTotal).toBe(12)
+    // 鉴定题从题库衍生：6 句 × 1 = 6 题
+    expect(latest.judgeTotal).toBe(6)
     expect(screen.getAllByText(latest.judgeStage!.title).length).toBeGreaterThan(0)
   })
 
@@ -382,7 +382,7 @@ describe("第二章全流程（脏数据清洗）", () => {
     await act(async () => {
       fireEvent.click(screen.getByRole("button", { name: "进入下一关：真假鉴定" }))
     })
-    expect(latest.judgeTotal).toBe(10) // 5 句 × 2
+    expect(latest.judgeTotal).toBe(5) // 5 句 × 1
     await playJudgeAllCorrect()
 
     expect(latest.phase).toBe("quiz")
@@ -425,7 +425,7 @@ describe("第三章全流程（建模与配置）", () => {
     await act(async () => {
       fireEvent.click(screen.getByRole("button", { name: "进入下一关：真假鉴定" }))
     })
-    expect(latest.judgeTotal).toBe(12) // 6 句 × 2
+    expect(latest.judgeTotal).toBe(6) // 6 句 × 1
     await playJudgeAllCorrect()
 
     expect(latest.phase).toBe("quiz")
@@ -472,7 +472,7 @@ describe("第四章全流程（执行与报工）", () => {
     await act(async () => {
       fireEvent.click(screen.getByRole("button", { name: "进入下一关：真假鉴定" }))
     })
-    expect(latest.judgeTotal).toBe(12) // 6 句 × 2
+    expect(latest.judgeTotal).toBe(6) // 6 句 × 1
     await playJudgeAllCorrect()
 
     expect(latest.phase).toBe("quiz")

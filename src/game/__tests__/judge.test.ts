@@ -74,23 +74,42 @@ describe("deriveJudgeProblems 真假鉴定衍生", () => {
   ]
   const concepts = ["a", "b", "c"]
 
-  it("每句衍生 2 题：一对一错，answer 与 isMatch 一致，错题配对不是真概念", () => {
+  it("每句衍生 1 题：对/错均衡，answer 与 isMatch 一致，错题配对不是真概念", () => {
     const probs = deriveJudgeProblems(quotes, concepts, 2)
-    expect(probs.length).toBe(4)
-    expect(probs.filter((p) => p.isMatch).length).toBe(2)
-    expect(probs.filter((p) => !p.isMatch).length).toBe(2)
+    expect(probs.length).toBe(2)
+    expect(probs.filter((p) => p.isMatch).length).toBe(1)
+    expect(probs.filter((p) => !p.isMatch).length).toBe(1)
     for (const p of probs) {
       expect(p.answer).toBe(p.isMatch ? "yes" : "no")
       if (p.isMatch) expect(p.conceptId).toBe(p.actualConceptId)
       else expect(p.conceptId).not.toBe(p.actualConceptId)
       expect(p.feedback).toEqual(fb)
     }
-    expect(new Set(probs.map((p) => p.id)).size).toBe(4)
+    expect(new Set(probs.map((p) => p.id)).size).toBe(2)
   })
 
   it("perRound 截取句数；超过题库则全量", () => {
-    expect(deriveJudgeProblems(quotes, concepts, 1).length).toBe(2)
-    expect(deriveJudgeProblems(quotes, concepts, 99).length).toBe(4)
+    expect(deriveJudgeProblems(quotes, concepts, 1).length).toBe(1)
+    expect(deriveJudgeProblems(quotes, concepts, 99).length).toBe(2)
+  })
+
+  it("奇数句时对/错相差至多 1，不出现全对/全错", () => {
+    const five = ["a", "b", "c", "d", "e"].map((c, i) => ({
+      id: `q${i + 1}`,
+      text: `话${i + 1}`,
+      answer: c,
+      term_ids: [c],
+      feedback: fb,
+    }))
+    for (let trial = 0; trial < 20; trial++) {
+      const probs = deriveJudgeProblems(five, ["a", "b", "c", "d", "e", "f"], 5)
+      expect(probs.length).toBe(5)
+      const yes = probs.filter((p) => p.isMatch).length
+      expect(yes).toBeGreaterThanOrEqual(2)
+      expect(yes).toBeLessThanOrEqual(3)
+      // 每句只出现一次
+      expect(new Set(probs.map((p) => p.quoteId)).size).toBe(5)
+    }
   })
 })
 
