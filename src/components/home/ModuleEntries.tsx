@@ -1,4 +1,4 @@
-import { BookOpen, Factory, FlaskConical, Video, Server, Database, Target, ArrowRight, ClipboardCheck } from "lucide-react"
+import { BookOpen, Factory, FlaskConical, Video, Server, Database, Target, ArrowRight, ClipboardCheck, Gamepad2, ExternalLink } from "lucide-react"
 import { Badge } from "@/components/ui/badge"
 import { SpotlightCard } from "@/components/bits/SpotlightCard"
 
@@ -292,6 +292,36 @@ export function ModuleEntries({ reviewCount, interviewCount, factoryCount, opsCo
               </span>
             </span>
           </button>
+          <SpotlightCard
+            className={`group h-full rounded-2xl bg-card shadow-md [animation-delay:480ms] ${CARD_ENTER}`}
+          >
+            <a
+              href="https://fkr.kdns.fr"
+              target="_blank"
+              rel="noopener noreferrer"
+              className="relative flex h-full w-full items-start gap-4 p-6 text-left focus-visible:shadow-[var(--focus-ring)]"
+            >
+              <span className="flex h-12 w-12 shrink-0 items-center justify-center rounded-xl bg-primary/15 text-primary transition-transform duration-300 group-hover:scale-110">
+                <Gamepad2 className="h-6 w-6" />
+              </span>
+              <span className="flex h-full flex-col">
+                <span className="flex items-center gap-2">
+                  <span className="text-lg font-bold text-foreground">实施人生 · 像素游戏站</span>
+                  <Badge variant="outline" className="rounded-full bg-primary/10 text-primary">
+                    私人站 · 需密码
+                  </Badge>
+                </span>
+                <span className="mt-1 text-sm leading-6 text-muted-foreground">
+                  像素模拟工厂信息化实施/运维人生：出租屋、通勤、公司、工厂、出差与报销，
+                  在真实事件里练业务判断。外链新窗口打开，输入站长给的密码进入。
+                </span>
+                <span className="mt-auto inline-flex items-center pt-3 text-sm font-medium text-primary">
+                  打开游戏站
+                  <ExternalLink className="ml-1 h-4 w-4 transition-transform duration-300 group-hover:translate-x-1" />
+                </span>
+              </span>
+            </a>
+          </SpotlightCard>
         </div>
       </div>
     </section>
