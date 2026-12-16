@@ -1,7 +1,7 @@
 // 面试题库加载器：从 public/content/interview/ 运行时拉取（加题不改代码）
 // 格式契约见 .rh/pages/interview.md 与 docs/content-format.md「面试题库」
 import { getBasename } from "@/lib/pb"
-import { shuffle } from "@/content/loader"
+import { shuffle, shuffleQuestionOptions } from "@/content/loader"
 
 export type InterviewType = "single" | "multiple" | "judge" | "short"
 export type InterviewCategory = "biz" | "data" | "sql" | "ops" | "soft"
@@ -139,5 +139,6 @@ export async function loadInterviewBanks(): Promise<InterviewBank[]> {
 /** 按分类过滤 + 打乱 + 截断组卷；count=0 表示全量 */
 export function pickPaper(questions: InterviewQuestion[], count: number): InterviewQuestion[] {
   const shuffled = shuffle(questions)
-  return count > 0 ? shuffled.slice(0, count) : shuffled
+  const picked = count > 0 ? shuffled.slice(0, count) : shuffled
+  return picked.map(shuffleQuestionOptions)
 }

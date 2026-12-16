@@ -1,6 +1,6 @@
 // 实习准备营纯逻辑：组卷、判定、计分、错题术语收集。
 // 与面试训练营同一套判定口径（多选少选都算错），vitest 覆盖。
-import { shuffle } from "@/content/loader"
+import { shuffle, shuffleQuestionOptions } from "@/content/loader"
 import type {
   CareerOrder,
   CareerQuestion,
@@ -19,7 +19,8 @@ export function buildCareerPaper(
   orderCount: number,
 ): CareerPaper {
   const all = shuffle(track.questions)
-  const questions = questionCount > 0 ? all.slice(0, Math.min(questionCount, all.length)) : all
+  const picked = questionCount > 0 ? all.slice(0, Math.min(questionCount, all.length)) : all
+  const questions = picked.map(shuffleQuestionOptions)
   const orders = shuffle(track.orders ?? [])
   const order = orderCount > 0 ? orders[0] ?? null : null
   return { questions, order }

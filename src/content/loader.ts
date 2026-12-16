@@ -211,3 +211,15 @@ export function shuffle<T>(arr: T[]): T[] {
   }
   return out
 }
+
+/**
+ * 组卷时打乱一道题的选项顺序（返回新对象，原题库不动）。
+ * 内容文件里正确答案的位置高度集中（填空全在第一项、抉择多在第二项、
+ * Ops 决策全在第一项），不打乱学习者会靠位置蒙对，而不是靠业务判断。
+ * 判定一律按选项 id，所以只动展示顺序不影响判分。
+ * 判断题只有「对/错」两项、简答题无选项：保持原样，不打乱。
+ */
+export function shuffleQuestionOptions<T extends { options: readonly unknown[] }>(q: T): T {
+  if (!Array.isArray(q.options) || q.options.length <= 2) return q
+  return { ...q, options: shuffle([...q.options]) }
+}

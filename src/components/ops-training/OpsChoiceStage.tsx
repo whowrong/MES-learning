@@ -39,7 +39,7 @@ export function OpsChoiceStage({
         <p className="text-sm font-semibold leading-relaxed text-foreground">{q.prompt}</p>
 
         <ul className="mt-4 flex flex-col gap-2">
-          {q.options.map((opt) => {
+          {q.options.map((opt, optIdx) => {
             const isPicked = view.selected === opt.id
             const isAnswer = q.answer === opt.id
             let style = "border-border bg-background hover:border-primary/40"
@@ -58,7 +58,8 @@ export function OpsChoiceStage({
                   disabled={view.judged}
                   className={"flex w-full items-start gap-2.5 rounded-xl border px-3.5 py-2.5 text-left text-xs leading-relaxed text-foreground transition-colors focus-visible:shadow-[var(--focus-ring)] " + style}
                 >
-                  <span className="mt-px font-mono text-[10px] text-muted-foreground">{opt.id.toUpperCase()}</span>
+                  {/* 标签按展示顺序编号，不能用选项 id：题库里正确答案 id 恒为 o1，显示 id 等于泄题 */}
+                  <span className="mt-px font-mono text-[10px] text-muted-foreground">{String.fromCharCode(65 + optIdx)}</span>
                   <span className="flex-1">{opt.text}</span>
                   {view.judged && isAnswer && <CheckCircle2 className="mt-0.5 h-4 w-4 shrink-0 text-primary" />}
                   {view.judged && isPicked && !isAnswer && <XCircle className="mt-0.5 h-4 w-4 shrink-0 text-destructive" />}

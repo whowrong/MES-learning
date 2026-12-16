@@ -3,7 +3,7 @@
 // 判分与计分口径直接复用「实习准备营」的纯函数（多选少选都算错、顺序题必须
 // 完全正确才得分），保证站内两个模块的判分标准一致；本文件只新增交付物工作区
 // 的结构校验，这部分是站内独一份的能力：按必备要素逐条查文本，而不是数字数。
-import { shuffle } from "@/content/loader"
+import { shuffle, shuffleQuestionOptions } from "@/content/loader"
 import {
   judgeCareerQuestion,
   scoreCareerPaper,
@@ -29,7 +29,8 @@ export function buildDeliveryPaper(
   orderCount: number,
 ): DeliveryPaper {
   const all = shuffle(mod.questions)
-  const questions = questionCount > 0 ? all.slice(0, Math.min(questionCount, all.length)) : all
+  const picked = questionCount > 0 ? all.slice(0, Math.min(questionCount, all.length)) : all
+  const questions = picked.map(shuffleQuestionOptions)
   const orders = shuffle(mod.orders)
   const order = orderCount > 0 ? orders[0] ?? null : null
   return { questions, order }

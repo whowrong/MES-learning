@@ -1,7 +1,7 @@
 // 厂型特训营内容加载器：从 public/content/factory-types/ 运行时拉取（加厂型/加题不改代码）
 // 格式契约见 .rh/pages/factory-types.md 与 docs/content-format.md「厂型特训营」
 import { getBasename } from "@/lib/pb"
-import { shuffle } from "@/content/loader"
+import { shuffle, shuffleQuestionOptions } from "@/content/loader"
 
 export type FactoryTypeId = "discrete" | "flow" | "hybrid"
 
@@ -120,5 +120,6 @@ export async function loadFactoryBanks(): Promise<FactoryBank[]> {
 /** 打乱 + 截断抽题（perRound 定格本局） */
 export function pickFactoryQuiz(questions: FactoryQuizQuestion[], count: number): FactoryQuizQuestion[] {
   const shuffled = shuffle(questions)
-  return count > 0 ? shuffled.slice(0, count) : shuffled
+  const picked = count > 0 ? shuffled.slice(0, count) : shuffled
+  return picked.map(shuffleQuestionOptions)
 }

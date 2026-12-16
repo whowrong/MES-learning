@@ -8,6 +8,7 @@ import {
   OPS_DOMAIN_ORDER,
   loadOpsBanks,
   loadOpsIndex,
+  pickOpsQuestions,
   type OpsChoiceGroup,
   type OpsChoiceQuestion,
   type OpsDomainBank,
@@ -233,7 +234,7 @@ export function useOpsTraining() {
       setPhase("terminal")
     } else if (item.kind === "choice") {
       const group = item as OpsChoiceGroup
-      setChoiceQuestions(group.questions)
+      setChoiceQuestions(pickOpsQuestions(group.questions, 0))
       setChoiceIdx(0)
       setChoiceSelected(null)
       setChoiceJudged(false)

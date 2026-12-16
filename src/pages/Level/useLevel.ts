@@ -12,6 +12,7 @@ import {
   loadLevel,
   loadTerms,
   shuffle,
+  shuffleQuestionOptions,
   type FillStageDef,
   type JudgeStageDef,
   type LevelDef,
@@ -193,9 +194,11 @@ export function useLevel() {
         const matchSt = levelDef.stages.find((s) => s.type === "match")
         if (matchSt && matchSt.type === "match") setRoundMatch(pickRound(matchSt.quotes, matchSt.perRound))
         const quizSt = levelDef.stages.find((s) => s.type === "quiz")
-        if (quizSt && quizSt.type === "quiz") setRoundQuiz(pickRound(quizSt.questions, quizSt.perRound))
+        if (quizSt && quizSt.type === "quiz")
+          setRoundQuiz(pickRound(quizSt.questions, quizSt.perRound).map(shuffleQuestionOptions))
         const fillSt = levelDef.stages.find((s) => s.type === "fill")
-        if (fillSt && fillSt.type === "fill") setRoundFill(pickRound(fillSt.questions, fillSt.perRound))
+        if (fillSt && fillSt.type === "fill")
+          setRoundFill(pickRound(fillSt.questions, fillSt.perRound).map(shuffleQuestionOptions))
         // 真假鉴定：从 match 题库衍生（每句 2 道判断，组合随机）
         const judgeSt = levelDef.stages.find((s) => s.type === "judge")
         if (judgeSt && judgeSt.type === "judge") {

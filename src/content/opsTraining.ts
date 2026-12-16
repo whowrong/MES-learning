@@ -1,7 +1,7 @@
 // 运维训练营内容加载器：从 public/content/ops-training/ 运行时拉取（加域/加题不改代码）
 // 格式契约见 .rh/pages/ops-training.md 与 docs/content-format.md「运维训练营」
 import { getBasename } from "@/lib/pb"
-import { shuffle } from "@/content/loader"
+import { shuffle, shuffleQuestionOptions } from "@/content/loader"
 import type { AmbientRule, DangerRule, TerminalStep } from "@/game/opsTerminal"
 
 export type OpsDomainId = "linux" | "windows" | "cloud" | "integration"
@@ -205,5 +205,6 @@ export async function loadOpsBanks(): Promise<OpsDomainBank[]> {
 /** 决策组每局抽题（可选，缺省全量） */
 export function pickOpsQuestions(questions: OpsChoiceQuestion[], count: number): OpsChoiceQuestion[] {
   const shuffled = shuffle(questions)
-  return count > 0 && count < shuffled.length ? shuffled.slice(0, count) : shuffled
+  const picked = count > 0 && count < shuffled.length ? shuffled.slice(0, count) : shuffled
+  return picked.map(shuffleQuestionOptions)
 }
