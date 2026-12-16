@@ -219,7 +219,7 @@ export function MatchStage({
                         e.stopPropagation()
                         onOpenTerm(cid)
                       }}
-                      className="flex h-6 w-6 shrink-0 items-center justify-center rounded-md text-muted-foreground transition-colors hover:bg-secondary hover:text-primary focus-visible:shadow-[var(--focus-ring)]"
+                      className="flex h-9 w-9 shrink-0 items-center justify-center rounded-md text-muted-foreground transition-colors hover:bg-secondary hover:text-primary focus-visible:shadow-[var(--focus-ring)]"
                       title="看术语卡"
                       aria-label={`查看术语卡：${t?.term ?? cid}`}
                     >
@@ -278,7 +278,7 @@ export function MatchStage({
       )}
 
       {/* 底部操作条 */}
-      <div className="mt-6 flex flex-wrap items-center justify-between gap-3 rounded-2xl bg-card p-4 shadow-md">
+      <div className="sticky bottom-3 z-40 mt-6 flex flex-wrap items-center justify-between gap-3 rounded-2xl border-2 border-border/60 bg-card/95 p-4 shadow-md backdrop-blur">
         {submitted ? (
           <>
             <p className="text-sm font-medium text-foreground">

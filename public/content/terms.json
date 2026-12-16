@@ -153,7 +153,8 @@
       "dialect": "一切账的底账",
       "definition": "企业里最基础、被反复引用的数据：物料、BOM、工艺、工作中心、客户与供应商。所有业务单据都基于它们计算，主数据脏，全系统跟着脏。",
       "example": "物料主数据是 MES 的地基：编码、名称、单位、用量，错一个，后面每张单据都错。",
-      "knowledge_id": "K2-6"
+      "knowledge_id": "K2-6",
+      "illustration": "master_data_hub"
     },
     {
       "id": "material_master",
@@ -161,7 +162,8 @@
       "dialect": "给物料上户口",
       "definition": "所有物料（成品、半成品、原材料）在系统里的基础档案：编码、名称、单位、属性。每张业务单据都引用它，是建模的第一步。",
       "example": "TUI-01 / 椅腿 / 单位：个 / 属性：自制半成品——这就是一条物料主档。",
-      "knowledge_id": "K3-1"
+      "knowledge_id": "K3-1",
+      "illustration": "master_data_hub"
     },
     {
       "id": "process",
@@ -316,7 +318,8 @@
       "dialect": "系统里的数和仓库里的实物，对得上几成",
       "definition": "账实相符程度的量化指标：库存准确率 = 账实相符的库存记录数 ÷ 库存记录总数 × 100%（也有按金额或按盘点差异量加权的口径）。它是 MES/WMS 项目最常用的验收指标之一，行业里上线验收常要求 ≥95%。准确率低的根因几乎都在单据流：出入库不及时录、报工漏报、调拨不走单。",
       "example": "盘点 200 条库存记录，12 条账实不符，库存准确率 = 188/200 = 94%，未达 95% 验收线——先查这 12 条料最近的单据流水再定整改方案。",
-      "knowledge_id": "K8-3"
+      "knowledge_id": "K8-3",
+      "illustration": "inventory_accuracy"
     },
     {
       "id": "erp",
@@ -351,7 +354,8 @@
       "dialect": "把老家的家当搬进新系统",
       "definition": "按字段映射规则把旧系统或 Excel 的数据清洗转换后导入新系统，老数据质量直接决定上线后系统能不能用。",
       "example": "老系统里的物料编码是 6 位，新系统要 8 位，迁移时统一补零并做唯一性校验。",
-      "knowledge_id": "K9-4"
+      "knowledge_id": "K9-4",
+      "illustration": "data_migration"
     },
     {
       "id": "data_cleaning",
@@ -376,7 +380,8 @@
       "dialect": "先画图纸再动工",
       "definition": "需求调研后输出的业务蓝图与解决方案设计，规定流程怎么走、数据怎么落、边界到哪，是配置开发与验收的共同依据。",
       "example": "蓝图里写清订单从接收到发货经过哪几个环节、每个环节谁在哪个系统里操作。",
-      "knowledge_id": "K9-7"
+      "knowledge_id": "K9-7",
+      "illustration": "blueprint_go_live"
     },
     {
       "id": "go_live",
@@ -384,7 +389,8 @@
       "dialect": "换班交接",
       "definition": "从旧系统或纯手工并行切换到新系统的动作，包含数据截止点、切换窗口、回滚方案与应急手册。",
       "example": "上线日 18:00 停旧系统录入，22:00 前完成首日补录与对账。",
-      "knowledge_id": "K9-8"
+      "knowledge_id": "K9-8",
+      "illustration": "blueprint_go_live"
     },
     {
       "id": "acceptance",
@@ -472,7 +478,8 @@
       "dialect": "现场的翻译官",
       "definition": "部署在产线侧的边缘采集设备，负责协议转换、点位映射、数据缓存与断网续传，把 PLC 数据送进 MES。",
       "example": "网关把 Modbus 寄存器映射成 MES 点位表里的标签名。",
-      "knowledge_id": "K10-6"
+      "knowledge_id": "K10-6",
+      "illustration": "edge_gateway_flow"
     },
     {
       "id": "io_point",
@@ -512,7 +519,8 @@
       "dialect": "先做能上线的",
       "definition": "把现场需求按影响面与紧急度分成必须做、上线后再做与明确不做三档，避免范围失控。",
       "example": "工位拍照上传排到上线后做，不影响当月上线。",
-      "knowledge_id": "K10-11"
+      "knowledge_id": "K10-11",
+      "illustration": "requirement_tier"
     },
     {
       "id": "onsite_comm",
@@ -537,7 +545,8 @@
       "dialect": "给查表装目录",
       "definition": "建立在高频过滤与关联字段上的辅助数据结构，用额外存储和写入代价换查询速度。",
       "example": "报工表按工单号建索引后，月度汇总从分钟级降到毫秒级。",
-      "knowledge_id": "K11-2"
+      "knowledge_id": "K11-2",
+      "illustration": "sql_index"
     },
     {
       "id": "slow_query",
@@ -545,7 +554,8 @@
       "dialect": "查得久就是慢查询",
       "definition": "执行时间或扫描行数超阈值的 SQL，常见原因是缺索引、在字段上套函数、全表扫描或隐式类型转换。",
       "example": "报表慢是因为对日期字段套了函数，索引失效。",
-      "knowledge_id": "K11-3"
+      "knowledge_id": "K11-3",
+      "illustration": "slow_query"
     },
     {
       "id": "sql_view",

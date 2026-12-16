@@ -26,6 +26,14 @@ import { DataCleaning } from "./DataCleaning"
 import { BottleneckLine } from "./BottleneckLine"
 import { ApiRequestFlow } from "./ApiRequestFlow"
 import { DataFetchModes } from "./DataFetchModes"
+import { InventoryAccuracy } from "./InventoryAccuracy"
+import { MasterDataHub } from "./MasterDataHub"
+import { SqlIndex } from "./SqlIndex"
+import { SlowQuery } from "./SlowQuery"
+import { DataMigration } from "./DataMigration"
+import { EdgeGateway } from "./EdgeGateway"
+import { RequirementTier } from "./RequirementTier"
+import { BlueprintGoLive } from "./BlueprintGoLive"
 
 export const ILLUSTRATIONS: Record<string, ComponentType> = {
   bom_tree: BomTree,
@@ -54,6 +62,14 @@ export const ILLUSTRATIONS: Record<string, ComponentType> = {
   bottleneck_line: BottleneckLine,
   api_request_flow: ApiRequestFlow,
   data_fetch_modes: DataFetchModes,
+  inventory_accuracy: InventoryAccuracy,
+  master_data_hub: MasterDataHub,
+  sql_index: SqlIndex,
+  slow_query: SlowQuery,
+  data_migration: DataMigration,
+  edge_gateway_flow: EdgeGateway,
+  requirement_tier: RequirementTier,
+  blueprint_go_live: BlueprintGoLive,
 }
 
 export {
@@ -81,6 +97,14 @@ export {
   TransactionRollback,
   DataCleaning,
   BottleneckLine,
+  InventoryAccuracy,
+  MasterDataHub,
+  SqlIndex,
+  SlowQuery,
+  DataMigration,
+  EdgeGateway,
+  RequirementTier,
+  BlueprintGoLive,
 }
 export { ProjectLifecycle } from "./ProjectLifecycle"
 export { FactoryShape } from "./FactoryShape"

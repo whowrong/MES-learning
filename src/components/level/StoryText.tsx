@@ -21,7 +21,7 @@ export function renderStoryText(
             key={`term-${idx}`}
             type="button"
             onClick={() => onOpenTerm(part)}
-            className="mx-0.5 inline-flex items-baseline gap-1 rounded-md bg-secondary px-1.5 py-0.5 align-baseline text-sm font-medium text-secondary-foreground underline decoration-primary decoration-2 underline-offset-2 transition-colors hover:bg-primary hover:text-primary-foreground focus-visible:shadow-[var(--focus-ring)]"
+            className="mx-0.5 inline-flex items-baseline gap-1 rounded-md bg-secondary px-2 py-1 align-baseline text-sm font-medium text-secondary-foreground underline decoration-primary decoration-2 underline-offset-2 transition-colors hover:bg-primary hover:text-primary-foreground focus-visible:shadow-[var(--focus-ring)]"
           >
             {t.term}
           </button>,

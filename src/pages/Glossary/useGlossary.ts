@@ -4,6 +4,7 @@ import { pbFetch, getPocketBaseUrl } from "@/lib/pb"
 import { loadTerms, type TermDef } from "@/content/loader"
 import { dueTerms, masteryLabel, nextDueLabel, rateTerm, type Rating, type ReviewState } from "@/game/srs"
 import { addStudyDay, computeStreak } from "@/game/streak"
+import { filterCards } from "./filterCards"
 
 function progressApi(): string {
   return `${getPocketBaseUrl()}/api/player_progress`
@@ -27,6 +28,7 @@ const KNOWLEDGE_DOMAINS: Record<string, string> = {
 
 export type GlossaryMode = "browse" | "review" | "done"
 
+
 export function useGlossary() {
   const navigate = useNavigate()
   const [loading, setLoading] = useState(true)
@@ -37,6 +39,7 @@ export function useGlossary() {
   const [reviewQueue, setReviewQueue] = useState<string[]>([])
   const [studyDays, setStudyDays] = useState<string[]>([])
   const [saveError, setSaveError] = useState("")
+  const [searchQuery, setSearchQuery] = useState("")
 
   const [mode, setMode] = useState<GlossaryMode>("browse")
   // 复习会话
@@ -267,6 +270,9 @@ export function useGlossary() {
     streak,
     knowledgeGroups,
     cardViews,
+    searchQuery,
+    setSearchQuery,
+    visibleCards: filterCards(cardViews, searchQuery),
     dueList,
     startReview,
     currentTerm,

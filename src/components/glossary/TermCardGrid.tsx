@@ -65,7 +65,7 @@ export function TermCardGrid({ cards, onOpen, onMarkUnknown }: TermCardGridProps
                 e.stopPropagation()
                 onMarkUnknown(c.id)
               }}
-              className="h-8 shrink-0 rounded-full text-xs focus-visible:shadow-[var(--focus-ring)]"
+              className="h-10 shrink-0 rounded-full px-3 text-xs focus-visible:shadow-[var(--focus-ring)]"
             >
               {c.inQueue ? (
                 <>

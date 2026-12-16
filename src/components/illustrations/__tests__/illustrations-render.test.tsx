@@ -11,6 +11,14 @@ import { JoinVenn } from "../JoinVenn"
 import { TransactionRollback } from "../TransactionRollback"
 import { DataCleaning } from "../DataCleaning"
 import { BottleneckLine } from "../BottleneckLine"
+import { InventoryAccuracy } from "../InventoryAccuracy"
+import { MasterDataHub } from "../MasterDataHub"
+import { SqlIndex } from "../SqlIndex"
+import { SlowQuery } from "../SlowQuery"
+import { DataMigration } from "../DataMigration"
+import { EdgeGateway } from "../EdgeGateway"
+import { RequirementTier } from "../RequirementTier"
+import { BlueprintGoLive } from "../BlueprintGoLive"
 
 afterEach(cleanup)
 
@@ -23,6 +31,14 @@ const CASES: Array<{ name: string; Component: ComponentType; label: RegExp; text
   { name: "TransactionRollback", Component: TransactionRollback, label: /事务/, text: /ROLLBACK 回滚/ },
   { name: "DataCleaning", Component: DataCleaning, label: /数据清洗/, text: /编码统一/ },
   { name: "BottleneckLine", Component: BottleneckLine, label: /产线瓶颈/, text: /灌装/ },
+  { name: "InventoryAccuracy", Component: InventoryAccuracy, label: /库存准确率公式/, text: /188 ÷ 200 = 94%/ },
+  { name: "MasterDataHub", Component: MasterDataHub, label: /主数据枢纽图/, text: /一切账的底账/ },
+  { name: "SqlIndex", Component: SqlIndex, label: /索引对比/, text: /目录直达/ },
+  { name: "SlowQuery", Component: SlowQuery, label: /慢查询排查/, text: /EXPLAIN 看扫描行数/ },
+  { name: "DataMigration", Component: DataMigration, label: /数据迁移流程/, text: /统一补零/ },
+  { name: "EdgeGateway", Component: EdgeGateway, label: /工业网关数据流/, text: /现场的翻译官/ },
+  { name: "RequirementTier", Component: RequirementTier, label: /需求分级三档/, text: /先做能上线的/ },
+  { name: "BlueprintGoLive", Component: BlueprintGoLive, label: /从实施蓝图到上线切换/, text: /备好回滚/ },
 ]
 
 describe("新增讲解图渲染", () => {

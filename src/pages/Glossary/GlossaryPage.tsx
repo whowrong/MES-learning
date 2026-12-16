@@ -1,4 +1,4 @@
-import { AlertCircle, ArrowLeft, BookOpen, Flame, Loader2, Map, RotateCcw } from "lucide-react"
+import { AlertCircle, ArrowLeft, BookOpen, Flame, Loader2, Map, RotateCcw, Search, X } from "lucide-react"
 import { Badge } from "@/components/ui/badge"
 import { Button } from "@/components/ui/button"
 import { TermCardGrid } from "@/components/glossary/TermCardGrid"
@@ -130,7 +130,45 @@ export function GlossaryPage(p: ReturnType<typeof useGlossary>) {
             </div>
 
             <div className="mt-6">
-              <TermCardGrid cards={p.cardViews} onOpen={p.openTermCard} onMarkUnknown={p.markUnknown} />
+              <div className="relative">
+                <Search className="pointer-events-none absolute left-4 top-1/2 h-4 w-4 -translate-y-1/2 text-muted-foreground" aria-hidden />
+                <input
+                  type="search"
+                  value={p.searchQuery}
+                  onChange={(e) => p.setSearchQuery(e.target.value)}
+                  placeholder="搜术语、大白话或编号，如：库存 / K11"
+                  aria-label="搜索术语"
+                  className="h-12 w-full rounded-full border-2 border-border bg-card pl-11 pr-12 text-sm text-foreground shadow-sm outline-none transition-colors placeholder:text-muted-foreground focus:border-primary"
+                />
+                {p.searchQuery && (
+                  <button
+                    type="button"
+                    onClick={() => p.setSearchQuery("")}
+                    aria-label="清空搜索"
+                    className="absolute right-2 top-1/2 flex h-9 w-9 -translate-y-1/2 items-center justify-center rounded-full text-muted-foreground transition-colors hover:bg-secondary hover:text-foreground focus-visible:shadow-[var(--focus-ring)]"
+                  >
+                    <X className="h-4 w-4" />
+                  </button>
+                )}
+              </div>
+              <p className="mt-2 px-1 text-xs text-muted-foreground" role="status">
+                {p.searchQuery.trim()
+                  ? `找到 ${p.visibleCards.length} 张（共 ${p.cardViews.length} 张）`
+                  : `共 ${p.cardViews.length} 张，待复习的排在前面`}
+              </p>
+              {p.visibleCards.length > 0 ? (
+                <div className="mt-3">
+                  <TermCardGrid cards={p.visibleCards} onOpen={p.openTermCard} onMarkUnknown={p.markUnknown} />
+                </div>
+              ) : (
+                <div className="mt-3 rounded-2xl bg-card p-8 text-center shadow-md">
+                  <p className="text-sm font-medium text-foreground">没找到「{p.searchQuery.trim()}」</p>
+                  <p className="mt-1 text-xs leading-5 text-muted-foreground">换个说法试试：术语名、车间大白话、知识点编号都能搜。</p>
+                  <Button variant="outline" onClick={() => p.setSearchQuery("")} className="mt-4 rounded-full focus-visible:shadow-[var(--focus-ring)]">
+                    清空搜索，看全部
+                  </Button>
+                </div>
+              )}
             </div>
           </section>
         )}
