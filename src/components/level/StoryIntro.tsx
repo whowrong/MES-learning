@@ -15,6 +15,24 @@ interface StoryIntroProps {
   onBack?: () => void
 }
 
+/**
+ * 章节记忆图：开场先给三张图建立心智模型，再进练习。
+ * 每章挑能串起全章主线的三个术语（须已挂 illustration），caption 是记住的顺序口诀。
+ */
+const CHAPTER_MEMORY_MAPS: Record<number, { id: string; caption: string }[]> = {
+  // 第4章主线：派工落地 → 合格/不良分开报 → 按报工数倒冲扣料
+  4: [
+    { id: "dispatch", caption: "先派到班组" },
+    { id: "yield_rate", caption: "合格不良分开报" },
+    { id: "backflush", caption: "报工触发倒冲" },
+  ],
+  5: [
+    { id: "inventory", caption: "先核账实" },
+    { id: "lot_batch", caption: "沿批次追溯" },
+    { id: "rework", caption: "返工要复检" },
+  ],
+}
+
 /** 开场剧情：逐段展示，{{term}} 渲染成术语标注，末段按钮进入第一关 */
 export function StoryIntro({ level, terms, storyIdx, storyTotal, onNext, onOpenTerm, onBack }: StoryIntroProps) {
   const isLast = storyIdx + 1 >= storyTotal
@@ -42,18 +60,14 @@ export function StoryIntro({ level, terms, storyIdx, storyTotal, onNext, onOpenT
         >
           {renderStoryText(level.story[storyIdx] ?? "", terms, onOpenTerm)}
         </p>
-        {level.chapter === 5 && (
+        {CHAPTER_MEMORY_MAPS[level.chapter] && (
           <div className="mt-7 rounded-2xl border border-border bg-background/65 p-4 sm:p-5">
             <div className="mb-3">
               <h2 className="font-semibold text-foreground">本章记忆图</h2>
-              <p className="mt-1 text-xs text-muted-foreground">点标题打开术语卡，配合图示记住现场处理逻辑。</p>
+              <p className="mt-1 text-xs text-muted-foreground">点标题打开术语卡，配合图示记住本章主线。</p>
             </div>
             <div className="grid min-w-0 gap-3 sm:grid-cols-2 xl:grid-cols-3">
-              {[
-                { id: "inventory", caption: "先核账实" },
-                { id: "lot_batch", caption: "沿批次追溯" },
-                { id: "rework", caption: "返工要复检" },
-              ].map(({ id, caption }) => {
+              {CHAPTER_MEMORY_MAPS[level.chapter].map(({ id, caption }) => {
                 const term = terms[id]
                 const Illustration = term?.illustration ? ILLUSTRATIONS[term.illustration] : undefined
                 if (!term) return null

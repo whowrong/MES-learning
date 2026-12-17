@@ -39,6 +39,47 @@ describe("第五章记忆图布局", () => {
   })
 })
 
+describe("第四章记忆图", () => {
+  it("显示派工、合格率、倒冲三张图，串起执行主线", () => {
+    const terms = Object.fromEntries(
+      [
+        ["dispatch", "dispatch_board", "派工单"],
+        ["yield_rate", "yield_funnel", "合格率"],
+        ["backflush", "backflush_flow", "倒冲扣料"],
+      ].map(([id, illustration, term]) => [
+        id,
+        { id, illustration, term, dialect: "", definition: "", example: "", knowledge_id: "" } satisfies TermDef,
+      ]),
+    ) as Record<string, TermDef>
+    const level = { chapter: 4, title: "执行与报工", story: ["测试剧情"], stages: [] } as unknown as LevelDef
+
+    const { container } = render(
+      <StoryIntro
+        level={level}
+        terms={terms}
+        storyIdx={0}
+        storyTotal={1}
+        onNext={() => undefined}
+        onOpenTerm={() => undefined}
+      />,
+    )
+
+    expect(screen.getByText("本章记忆图")).toBeTruthy()
+    expect(screen.getByRole("img", { name: /派工示意/ })).toBeTruthy()
+    expect(screen.getByRole("img", { name: /产出漏斗/ })).toBeTruthy()
+    expect(screen.getByRole("img", { name: /倒冲扣料算式/ })).toBeTruthy()
+    expect(container.querySelectorAll("article.min-w-0.overflow-hidden")).toHaveLength(3)
+  })
+
+  it("未配置记忆图的章节不显示记忆图区块", () => {
+    const level = { chapter: 1, title: "调研认知", story: ["测试剧情"], stages: [] } as unknown as LevelDef
+    render(
+      <StoryIntro level={level} terms={{}} storyIdx={0} storyTotal={1} onNext={() => undefined} onOpenTerm={() => undefined} />,
+    )
+    expect(screen.queryByText("本章记忆图")).toBeNull()
+  })
+})
+
 describe("开场剧情操作区", () => {
   const terms = Object.fromEntries(
     [
