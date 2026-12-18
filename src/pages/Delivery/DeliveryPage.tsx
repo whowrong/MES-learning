@@ -93,6 +93,7 @@ export function DeliveryPage(p: ReturnType<typeof useDelivery>) {
           knowledgeIds={p.mod.knowledge_ids}
           onOpenTerm={p.openTermCard}
           onNext={p.goWorkspace}
+          terms={p.terms}
         />
       )}
 
@@ -126,6 +127,7 @@ export function DeliveryPage(p: ReturnType<typeof useDelivery>) {
           onSubmit={p.submitAnswer}
           onNext={p.nextQuestion}
           onOpenTerm={p.openTermCard}
+          terms={p.terms}
         />
       )}
 
@@ -148,6 +150,7 @@ export function DeliveryPage(p: ReturnType<typeof useDelivery>) {
           onBack={p.goWorkspace}
           onHome={p.goHome}
           onOpenTerm={p.openTermCard}
+          terms={p.terms}
         />
       )}
 

@@ -4,6 +4,7 @@ import { Button } from "@/components/ui/button"
 import { CAREER_TYPE_LABELS } from "@/content/careerPrep"
 import { careerAnswerText } from "@/game/careerPrep"
 import type { CareerQuestionView } from "@/pages/CareerPrep/useCareerPrep"
+import type { TermDef } from "@/content/loader"
 
 interface CareerQuizCardProps {
   view: CareerQuestionView
@@ -11,10 +12,11 @@ interface CareerQuizCardProps {
   onSubmit: () => void
   onNext: () => void
   onOpenTerm: (termId: string) => void
+  terms?: Record<string, TermDef>
 }
 
 /** 答题卡：一次一题，提交即判定，随即给出参考答案与加分点 */
-export function CareerQuizCard({ view, onPick, onSubmit, onNext, onOpenTerm }: CareerQuizCardProps) {
+export function CareerQuizCard({ view, onPick, onSubmit, onNext, onOpenTerm, terms }: CareerQuizCardProps) {
   const q = view.question
   const answerIds = Array.isArray(q.answer) ? q.answer : [q.answer]
   const isLast = view.index + 1 >= view.total
@@ -112,7 +114,7 @@ export function CareerQuizCard({ view, onPick, onSubmit, onNext, onOpenTerm }: C
                   onClick={() => onOpenTerm(tid)}
                   className="rounded-full border border-border px-2.5 py-1 text-xs text-muted-foreground transition-colors hover:border-primary/50 hover:text-primary focus-visible:shadow-[var(--focus-ring)]"
                 >
-                  {tid}
+                  {terms?.[tid]?.term ?? tid}
                 </button>
               ))}
             </div>

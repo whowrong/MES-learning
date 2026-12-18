@@ -71,6 +71,7 @@ export function CareerPrepPage(p: ReturnType<typeof useCareerPrep>) {
             onSizeChange={p.setSizeId}
             onStart={p.startPaper}
             onOpenTerm={p.openTermCard}
+            terms={p.terms}
           />
           {p.activeTrack.trackId === "job-sprint" && <JobApplicationTracker />}
         </>
@@ -93,6 +94,7 @@ export function CareerPrepPage(p: ReturnType<typeof useCareerPrep>) {
             onSubmit={p.submitAnswer}
             onNext={p.nextQuestion}
             onOpenTerm={p.openTermCard}
+            terms={p.terms}
           />
         </>
       )}
@@ -127,6 +129,7 @@ export function CareerPrepPage(p: ReturnType<typeof useCareerPrep>) {
           onBack={p.backToSelect}
           onHome={p.goHome}
           onOpenTerm={p.openTermCard}
+          terms={p.terms}
         />
       )}
 

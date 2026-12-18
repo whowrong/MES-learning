@@ -3,6 +3,7 @@ import { Badge } from "@/components/ui/badge"
 import { Button } from "@/components/ui/button"
 import { careerAnswerText } from "@/game/careerPrep"
 import type { CareerResultView } from "@/pages/CareerPrep/useCareerPrep"
+import type { TermDef } from "@/content/loader"
 
 interface CareerResultPanelProps {
   view: CareerResultView
@@ -10,10 +11,11 @@ interface CareerResultPanelProps {
   onBack: () => void
   onHome: () => void
   onOpenTerm: (termId: string) => void
+  terms?: Record<string, TermDef>
 }
 
 /** 结果页：得分与评级、逐题解析、顺序题判定、错题术语去向 */
-export function CareerResultPanel({ view, onRetry, onBack, onHome, onOpenTerm }: CareerResultPanelProps) {
+export function CareerResultPanel({ view, onRetry, onBack, onHome, onOpenTerm, terms }: CareerResultPanelProps) {
   return (
     <section className="mx-auto max-w-3xl space-y-5 px-4 py-6 sm:px-6">
       <div className="rounded-2xl bg-card p-6 text-center shadow-md">
@@ -82,7 +84,7 @@ export function CareerResultPanel({ view, onRetry, onBack, onHome, onOpenTerm }:
                         onClick={() => onOpenTerm(tid)}
                         className="rounded-full border border-border px-2.5 py-1 text-xs text-muted-foreground transition-colors hover:border-primary/50 hover:text-primary focus-visible:shadow-[var(--focus-ring)]"
                       >
-                        {tid}
+                        {terms?.[tid]?.term ?? tid}
                       </button>
                     ))}
                   </div>

@@ -3,6 +3,7 @@ import { Badge } from "@/components/ui/badge"
 import { Button } from "@/components/ui/button"
 import { careerAnswerText } from "@/game/careerPrep"
 import type { DeliveryResultView } from "@/pages/Delivery/useDelivery"
+import type { TermDef } from "@/content/loader"
 
 interface DeliveryResultPanelProps {
   view: DeliveryResultView
@@ -10,6 +11,7 @@ interface DeliveryResultPanelProps {
   onBack: () => void
   onHome: () => void
   onOpenTerm: (termId: string) => void
+  terms?: Record<string, TermDef>
 }
 
 const RANK_TEXT: Record<string, string> = {
@@ -20,7 +22,7 @@ const RANK_TEXT: Record<string, string> = {
 }
 
 /** 结果页：得分与评级、逐题解析、顺序题判定、错题术语去向 */
-export function DeliveryResultPanel({ view, onRetry, onBack, onHome, onOpenTerm }: DeliveryResultPanelProps) {
+export function DeliveryResultPanel({ view, onRetry, onBack, onHome, onOpenTerm, terms }: DeliveryResultPanelProps) {
   return (
     <section className="mx-auto max-w-3xl space-y-5 px-4 py-6 sm:px-6">
       <div className="rounded-2xl bg-card p-6 text-center shadow-md">
@@ -87,7 +89,7 @@ export function DeliveryResultPanel({ view, onRetry, onBack, onHome, onOpenTerm 
                         onClick={() => onOpenTerm(tid)}
                         className="rounded-full border border-border px-2.5 py-1 text-xs text-muted-foreground transition-colors hover:border-primary/50 hover:text-primary focus-visible:shadow-[var(--focus-ring)]"
                       >
-                        {tid}
+                        {terms?.[tid]?.term ?? tid}
                       </button>
                     ))}
                   </div>

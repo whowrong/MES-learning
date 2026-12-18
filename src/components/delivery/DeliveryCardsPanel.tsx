@@ -3,6 +3,7 @@ import { ChevronDown, ChevronUp, FileText } from "lucide-react"
 import { Badge } from "@/components/ui/badge"
 import { Button } from "@/components/ui/button"
 import type { DeliveryCard } from "@/content/delivery"
+import type { TermDef } from "@/content/loader"
 
 interface DeliveryCardsPanelProps {
   cards: DeliveryCard[]
@@ -12,6 +13,8 @@ interface DeliveryCardsPanelProps {
   knowledgeIds: string[]
   onOpenTerm: (termId: string) => void
   onNext: () => void
+  /** 术语表：标签显示中文术语名，缺失时回退 id */
+  terms?: Record<string, TermDef>
 }
 
 /** 讲解卡：读完就能讲给面试官听的一段 */
@@ -23,6 +26,7 @@ export function DeliveryCardsPanel({
   knowledgeIds,
   onOpenTerm,
   onNext,
+  terms,
 }: DeliveryCardsPanelProps) {
   const [openId, setOpenId] = useState<string>(cards[0]?.id ?? "")
 
@@ -99,7 +103,7 @@ export function DeliveryCardsPanel({
                         onClick={() => onOpenTerm(tid)}
                         className="rounded-full border border-border px-2.5 py-1 text-xs text-muted-foreground transition-colors hover:border-primary/50 hover:text-primary focus-visible:shadow-[var(--focus-ring)]"
                       >
-                        {tid}
+                        {terms?.[tid]?.term ?? tid}
                       </button>
                     ))}
                   </div>

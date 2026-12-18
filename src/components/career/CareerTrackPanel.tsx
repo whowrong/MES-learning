@@ -4,6 +4,7 @@ import { Badge } from "@/components/ui/badge"
 import { Button } from "@/components/ui/button"
 import type { CareerTrack } from "@/content/careerPrep"
 import type { CareerPaperSize } from "@/content/careerPrep"
+import type { TermDef } from "@/content/loader"
 
 interface CareerTrackPanelProps {
   track: CareerTrack
@@ -12,6 +13,7 @@ interface CareerTrackPanelProps {
   onSizeChange: (id: string) => void
   onStart: () => void
   onOpenTerm: (termId: string) => void
+  terms?: Record<string, TermDef>
 }
 
 /** 赛道页：知识点卡片（可展开）+ 组卷入口 */
@@ -22,6 +24,7 @@ export function CareerTrackPanel({
   onSizeChange,
   onStart,
   onOpenTerm,
+  terms,
 }: CareerTrackPanelProps) {
   const [openId, setOpenId] = useState<string>(track.cards[0]?.id ?? "")
 
@@ -84,7 +87,7 @@ export function CareerTrackPanel({
                           onClick={() => onOpenTerm(tid)}
                           className="rounded-full border border-border px-2.5 py-1 text-xs text-muted-foreground transition-colors hover:border-primary/50 hover:text-primary focus-visible:shadow-[var(--focus-ring)]"
                         >
-                          {tid}
+                          {terms?.[tid]?.term ?? tid}
                         </button>
                       ))}
                     </div>
