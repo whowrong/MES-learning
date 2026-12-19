@@ -39,6 +39,33 @@ describe("第五章记忆图布局", () => {
   })
 })
 
+describe("第二章记忆图", () => {
+  it("显示一物两码、计量单位口径、数据清洗三张图，串起洗账主线", () => {
+    const terms = Object.fromEntries(
+      [
+        ["one_item_two_codes", "duplicate_codes", "一物两码"],
+        ["unit_mixed", "unit_mismatch", "计量单位口径"],
+        ["data_cleaning", "data_cleaning", "数据清洗"],
+      ].map(([id, illustration, term]) => [
+        id,
+        { id, illustration, term, dialect: "", definition: "", example: "", knowledge_id: "" } satisfies TermDef,
+      ]),
+    ) as Record<string, TermDef>
+    const level = { chapter: 2, title: "静态数据与脏数据", story: ["测试剧情"], stages: [] } as unknown as LevelDef
+
+    const { container } = render(
+      <StoryIntro level={level} terms={terms} storyIdx={0} storyTotal={1} onNext={() => undefined} onOpenTerm={() => undefined} />,
+    )
+
+    expect(screen.getByText("本章记忆图")).toBeTruthy()
+    expect(screen.getByRole("img", { name: /一物两码示意/ })).toBeTruthy()
+    expect(screen.getByRole("img", { name: /单位断链示意/ })).toBeTruthy()
+    expect(screen.getByRole("img", { name: /数据清洗/ })).toBeTruthy()
+    expect(screen.getByText("先并码：一物一码")).toBeTruthy()
+    expect(container.querySelectorAll("article.min-w-0.overflow-hidden")).toHaveLength(3)
+  })
+})
+
 describe("第四章记忆图", () => {
   it("显示派工、合格率、倒冲三张图，串起执行主线", () => {
     const terms = Object.fromEntries(

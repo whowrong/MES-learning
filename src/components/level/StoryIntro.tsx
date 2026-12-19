@@ -20,6 +20,12 @@ interface StoryIntroProps {
  * 每章挑能串起全章主线的三个术语（须已挂 illustration），caption 是记住的顺序口诀。
  */
 const CHAPTER_MEMORY_MAPS: Record<number, { id: string; caption: string }[]> = {
+  // 第2章主线：先并码（一物一码）→ 再统一单位口径 → 洗净才进正式库
+  2: [
+    { id: "one_item_two_codes", caption: "先并码：一物一码" },
+    { id: "unit_mixed", caption: "再统一单位口径" },
+    { id: "data_cleaning", caption: "洗净才进正式库" },
+  ],
   // 第4章主线：派工落地 → 合格/不良分开报 → 按报工数倒冲扣料
   4: [
     { id: "dispatch", caption: "先派到班组" },
