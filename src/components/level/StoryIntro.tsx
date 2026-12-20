@@ -26,6 +26,12 @@ const CHAPTER_MEMORY_MAPS: Record<number, { id: string; caption: string }[]> = {
     { id: "unit_mixed", caption: "再统一单位口径" },
     { id: "data_cleaning", caption: "洗净才进正式库" },
   ],
+  // 第3章主线：物料先落户（主档）→ BOM 建成一棵树 → 工艺路线铺成一条路
+  3: [
+    { id: "material_master", caption: "先落户：物料主档" },
+    { id: "bom", caption: "再建成一棵树" },
+    { id: "process_route", caption: "最后铺成一条路" },
+  ],
   // 第4章主线：派工落地 → 合格/不良分开报 → 按报工数倒冲扣料
   4: [
     { id: "dispatch", caption: "先派到班组" },

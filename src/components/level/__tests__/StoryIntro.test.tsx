@@ -66,6 +66,34 @@ describe("第二章记忆图", () => {
   })
 })
 
+describe("第三章记忆图", () => {
+  it("显示物料主档、BOM、工艺路线三张图，串起建模主线", () => {
+    const terms = Object.fromEntries(
+      [
+        ["material_master", "master_data_hub", "物料主档"],
+        ["bom", "bom_tree", "物料清单 BOM"],
+        ["process_route", "route_flow", "工艺路线"],
+      ].map(([id, illustration, term]) => [
+        id,
+        { id, illustration, term, dialect: "", definition: "", example: "", knowledge_id: "" } satisfies TermDef,
+      ]),
+    ) as Record<string, TermDef>
+    const level = { chapter: 3, title: "建模与配置", story: ["测试剧情"], stages: [] } as unknown as LevelDef
+
+    const { container } = render(
+      <StoryIntro level={level} terms={terms} storyIdx={0} storyTotal={1} onNext={() => undefined} onOpenTerm={() => undefined} />,
+    )
+
+    expect(screen.getByText("本章记忆图")).toBeTruthy()
+    expect(screen.getByRole("img", { name: /主数据枢纽图/ })).toBeTruthy()
+    expect(screen.getByRole("img", { name: /BOM 树/ })).toBeTruthy()
+    expect(screen.getByRole("img", { name: /^工艺路线：切割/ })).toBeTruthy()
+    expect(screen.getByText("先落户：物料主档")).toBeTruthy()
+    expect(screen.getByText("最后铺成一条路")).toBeTruthy()
+    expect(container.querySelectorAll("article.min-w-0.overflow-hidden")).toHaveLength(3)
+  })
+})
+
 describe("第四章记忆图", () => {
   it("显示派工、合格率、倒冲三张图，串起执行主线", () => {
     const terms = Object.fromEntries(
