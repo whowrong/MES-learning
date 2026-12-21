@@ -113,3 +113,40 @@ describe("内容红线：结构完整性", () => {
     }
   }
 })
+
+describe("内容红线：场景抉择选项长度不泄题", () => {
+  // 2026-12-20 松本留言：抉择题「几乎全都可以三短一长选最长」。
+  // 整改前 62 题中 58 题（94%）正确答案是唯一最长项、平均长 2.55 倍；
+  // 整改后 25/62（40%）、平均长度比 1.01。本测试锁住不复发：
+  // 干扰项必须是现场真有人会提的做法、长度与正确项同档。
+  const quizQuestions = levels.flatMap(({ level }) =>
+    level.stages
+      .filter((st) => st.type === "quiz")
+      .flatMap((st) => (st.questions ?? []).map((q) => ({ chapter: level.chapter, q }))),
+  )
+
+  it("正确答案不是系统性最长项（唯一最长占比 ≤ 45%）", () => {
+    let longest = 0
+    for (const { q } of quizQuestions) {
+      const lens = q.options.map((o) => o.text.length)
+      const ai = q.options.findIndex((o) => o.id === q.answer)
+      if (lens[ai] === Math.max(...lens) && lens.filter((l) => l === lens[ai]).length === 1) longest++
+    }
+    expect(quizQuestions.length).toBeGreaterThan(0)
+    expect(longest / quizQuestions.length).toBeLessThanOrEqual(0.45)
+  })
+
+  it("每题正确项长度与干扰项同档（长度比 ≤ 1.45，平均 ≤ 1.15）", () => {
+    const ratios: number[] = []
+    for (const { chapter, q } of quizQuestions) {
+      const lens = q.options.map((o) => o.text.length)
+      const ai = q.options.findIndex((o) => o.id === q.answer)
+      const others = lens.filter((_, i) => i !== ai)
+      const ratio = lens[ai] / (others.reduce((a, b) => a + b, 0) / others.length)
+      ratios.push(ratio)
+      expect(ratio, `ch${chapter} ${q.id} 正确项比干扰项长 ${ratio.toFixed(2)} 倍`).toBeLessThanOrEqual(1.45)
+    }
+    const mean = ratios.reduce((a, b) => a + b, 0) / ratios.length
+    expect(mean).toBeLessThanOrEqual(1.15)
+  })
+})

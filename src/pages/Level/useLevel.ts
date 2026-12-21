@@ -192,7 +192,9 @@ export function useLevel() {
         setLevel(levelDef)
         // 每局抽题定格：match/quiz/fill 按 perRound 抽取，sort 保持完整流程
         const matchSt = levelDef.stages.find((s) => s.type === "match")
-        if (matchSt && matchSt.type === "match") setRoundMatch(pickRound(matchSt.quotes, matchSt.perRound))
+        const roundMatchQuotes =
+          matchSt && matchSt.type === "match" ? pickRound(matchSt.quotes, matchSt.perRound) : []
+        if (matchSt && matchSt.type === "match") setRoundMatch(roundMatchQuotes)
         const quizSt = levelDef.stages.find((s) => s.type === "quiz")
         if (quizSt && quizSt.type === "quiz")
           setRoundQuiz(pickRound(quizSt.questions, quizSt.perRound).map(shuffleQuestionOptions))
@@ -205,7 +207,14 @@ export function useLevel() {
           const srcId = judgeSt.sourceStageId ?? "match"
           const srcSt = levelDef.stages.find((s) => s.id === srcId && s.type === "match")
           if (srcSt && srcSt.type === "match") {
-            setJudgeProblems(deriveJudgeProblems(srcSt.quotes, srcSt.concepts, judgeSt.perRound ?? 6))
+            setJudgeProblems(
+              deriveJudgeProblems(
+                srcSt.quotes,
+                srcSt.concepts,
+                judgeSt.perRound ?? 6,
+                new Set(roundMatchQuotes.map((q) => q.id)),
+              ),
+            )
           }
         }
         const sortSt = levelDef.stages.find((s) => s.type === "sort")

@@ -146,13 +146,18 @@ export function deriveJudgeProblems(
   quotes: JudgeSourceQuote[],
   concepts: string[],
   perRound: number,
+  excludeQuoteIds: ReadonlySet<string> = new Set(),
 ): JudgeProblem[] {
   const shuffled = [...quotes]
   for (let i = shuffled.length - 1; i > 0; i--) {
     const j = Math.floor(Math.random() * (i + 1))
     ;[shuffled[i], shuffled[j]] = [shuffled[j], shuffled[i]]
   }
-  const picked = shuffled.slice(0, Math.min(perRound, shuffled.length))
+  // 优先用本局连连看没出现过的原话（2026-12-20 松本留言：真假鉴定不要
+  // 把刚做过的连连看再做一遍）；未见过的句子不够时才回填已见过的。
+  const unseen = shuffled.filter((q) => !excludeQuoteIds.has(q.id))
+  const seen = shuffled.filter((q) => excludeQuoteIds.has(q.id))
+  const picked = [...unseen, ...seen].slice(0, Math.min(perRound, shuffled.length))
   // 对/错均衡：半数答「对」、半数答「错」
   const yesCount =
     Math.floor(picked.length / 2) + (picked.length % 2 === 1 && Math.random() < 0.5 ? 1 : 0)

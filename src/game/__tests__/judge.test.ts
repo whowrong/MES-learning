@@ -88,6 +88,26 @@ describe("deriveJudgeProblems 真假鉴定衍生", () => {
     expect(new Set(probs.map((p) => p.id)).size).toBe(2)
   })
 
+  it("优先避开本局连连看已出现的原话，未见过的够时不重复", () => {
+    const many = ["a", "b", "c", "d", "e", "f", "g", "h"].map((c, i) => ({
+      id: `q${i + 1}`,
+      text: `话${i + 1}`,
+      answer: c,
+      term_ids: [c],
+      feedback: fb,
+    }))
+    const seenIds = new Set(["q1", "q2", "q3", "q4"])
+    for (let trial = 0; trial < 20; trial++) {
+      const probs = deriveJudgeProblems(many, ["a", "b", "c", "d", "e", "f", "g", "h", "i"], 3, seenIds)
+      expect(probs.length).toBe(3)
+      for (const p of probs) expect(seenIds.has(p.quoteId)).toBe(false)
+    }
+    // 未见过的不足时回填已见过的，题量不缩水
+    const filled = deriveJudgeProblems(many, ["a", "b", "c"], 6, seenIds)
+    expect(filled.length).toBe(6)
+    expect(filled.filter((p) => !seenIds.has(p.quoteId)).length).toBe(4)
+  })
+
   it("perRound 截取句数；超过题库则全量", () => {
     expect(deriveJudgeProblems(quotes, concepts, 1).length).toBe(1)
     expect(deriveJudgeProblems(quotes, concepts, 99).length).toBe(2)
