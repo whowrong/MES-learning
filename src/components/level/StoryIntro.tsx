@@ -43,6 +43,12 @@ const CHAPTER_MEMORY_MAPS: Record<number, { id: string; caption: string }[]> = {
     { id: "lot_batch", caption: "沿批次追溯" },
     { id: "rework", caption: "返工要复检" },
   ],
+  // 第7章主线：先调通接口（登录带凭证）→ 再核遥测新鲜与落库 → 最后分清取数三路、事件主动推回
+  7: [
+    { id: "rest_api", caption: "先调通：带凭证发请求" },
+    { id: "telemetry", caption: "再核对：新鲜、状态、对数" },
+    { id: "webhook", caption: "最后分清三路取数" },
+  ],
 }
 
 /** 开场剧情：逐段展示，{{term}} 渲染成术语标注，末段按钮进入第一关 */

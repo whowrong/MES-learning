@@ -19,6 +19,7 @@ import { DataMigration } from "../DataMigration"
 import { EdgeGateway } from "../EdgeGateway"
 import { RequirementTier } from "../RequirementTier"
 import { BlueprintGoLive } from "../BlueprintGoLive"
+import { TelemetryCheck } from "../TelemetryCheck"
 
 afterEach(cleanup)
 
@@ -39,6 +40,7 @@ const CASES: Array<{ name: string; Component: ComponentType; label: RegExp; text
   { name: "EdgeGateway", Component: EdgeGateway, label: /工业网关数据流/, text: /现场的翻译官/ },
   { name: "RequirementTier", Component: RequirementTier, label: /需求分级三档/, text: /先做能上线的/ },
   { name: "BlueprintGoLive", Component: BlueprintGoLive, label: /从实施蓝图到上线切换/, text: /备好回滚/ },
+  { name: "TelemetryCheck", Component: TelemetryCheck, label: /遥测三核对/, text: /先新鲜、再状态、后对数/ },
 ]
 
 describe("新增讲解图渲染", () => {

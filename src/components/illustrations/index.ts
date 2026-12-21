@@ -34,6 +34,7 @@ import { DataMigration } from "./DataMigration"
 import { EdgeGateway } from "./EdgeGateway"
 import { RequirementTier } from "./RequirementTier"
 import { BlueprintGoLive } from "./BlueprintGoLive"
+import { TelemetryCheck } from "./TelemetryCheck"
 
 export const ILLUSTRATIONS: Record<string, ComponentType> = {
   bom_tree: BomTree,
@@ -70,6 +71,7 @@ export const ILLUSTRATIONS: Record<string, ComponentType> = {
   edge_gateway_flow: EdgeGateway,
   requirement_tier: RequirementTier,
   blueprint_go_live: BlueprintGoLive,
+  telemetry_check: TelemetryCheck,
 }
 
 export {
@@ -105,6 +107,7 @@ export {
   EdgeGateway,
   RequirementTier,
   BlueprintGoLive,
+  TelemetryCheck,
 }
 export { ProjectLifecycle } from "./ProjectLifecycle"
 export { FactoryShape } from "./FactoryShape"

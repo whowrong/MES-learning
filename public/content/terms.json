@@ -630,7 +630,8 @@
       "dialect": "设备定时上报的状态数",
       "definition": "设备按时间上报的一组状态数值：开关量（di/do）、寄存器值、运行状态、故障码；MES 靠它知道设备现在怎么样。",
       "example": "A3-PLC-01 最新一条遥测（2026-11-11T05:50:27Z）：di 全是 true，寄存器 D100=1235、D101=3、D102=57，run_state 是 RUN，fault_code 是 0。",
-      "knowledge_id": "K10-16"
+      "knowledge_id": "K10-16",
+      "illustration": "telemetry_check"
     },
     {
       "id": "mqtt",

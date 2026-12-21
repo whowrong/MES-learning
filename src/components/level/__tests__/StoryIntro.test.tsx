@@ -135,6 +135,34 @@ describe("第四章记忆图", () => {
   })
 })
 
+describe("第七章记忆图", () => {
+  it("显示 REST API、遥测数据、Webhook 三张图，串起接口联调主线", () => {
+    const terms = Object.fromEntries(
+      [
+        ["rest_api", "api_request_flow", "REST API"],
+        ["telemetry", "telemetry_check", "遥测数据"],
+        ["webhook", "data_fetch_modes", "Webhook"],
+      ].map(([id, illustration, term]) => [
+        id,
+        { id, illustration, term, dialect: "", definition: "", example: "", knowledge_id: "" } satisfies TermDef,
+      ]),
+    ) as Record<string, TermDef>
+    const level = { chapter: 7, title: "写接口搞二次开发", story: ["测试剧情"], stages: [] } as unknown as LevelDef
+
+    const { container } = render(
+      <StoryIntro level={level} terms={terms} storyIdx={0} storyTotal={1} onNext={() => undefined} onOpenTerm={() => undefined} />,
+    )
+
+    expect(screen.getByText("本章记忆图")).toBeTruthy()
+    expect(screen.getByRole("img", { name: /一次接口调用的旅程/ })).toBeTruthy()
+    expect(screen.getByRole("img", { name: /遥测三核对/ })).toBeTruthy()
+    expect(screen.getByRole("img", { name: /三路取数对照/ })).toBeTruthy()
+    expect(screen.getByText("先调通：带凭证发请求")).toBeTruthy()
+    expect(screen.getByText("再核对：新鲜、状态、对数")).toBeTruthy()
+    expect(container.querySelectorAll("article.min-w-0.overflow-hidden")).toHaveLength(3)
+  })
+})
+
 describe("开场剧情操作区", () => {
   const terms = Object.fromEntries(
     [
