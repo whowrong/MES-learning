@@ -1,7 +1,7 @@
 {
   "group": "index",
   "groupName": "索引与执行计划",
-  "brief": "从真实 EXPLAIN 结果判断全表扫描，再用复合索引验证查询计划变化；仅在可重置的内置 SQLite 练习库操作。",
+  "brief": "从真实 EXPLAIN 结果判断全表扫描，再用复合索引验证查询计划变化：筛选与排序共用、明细追溯、子件反查的方向性、低区分度列要复合；仅在可重置的内置 SQLite 练习库操作。",
   "tasks": [
     {
       "id": "db-i1",
@@ -47,6 +47,52 @@
         "id": "db-i2",
         "path": "/content/labs/db-i2.md",
         "title": "追溯报工：用工单号缩小扫描范围 · 题目文档"
+      }
+    },
+    {
+      "id": "db-i3",
+      "title": "子件断供反查：哪些成品用到这块铝板",
+      "difficulty": "进阶",
+      "minutes": 8,
+      "scene": "铝板 ALU-6061-5 的供应商突然断供，计划员要立刻知道：哪些成品和半成品的 BOM 里用到了它、单耗多少，才能评估哪些工单要停、哪些能找替代料。平时查 BOM 是按成品往下展开（parent_code 查子件），这次是反着查——方向反了，原来顺手的查法就慢了。",
+      "goal": "先执行题面里的 EXPLAIN QUERY PLAN，记下 bom 的扫描方式；创建 (child_code, parent_code) 复合索引（索引名自取，校验只看表和列顺序）后，再运行同一条 EXPLAIN，确认改为使用该索引且不再临时排序，最后提交校验。",
+      "starterSql": "EXPLAIN QUERY PLAN\nSELECT parent_code, qty_per\nFROM bom\nWHERE child_code = 'ALU-6061-5'\nORDER BY parent_code",
+      "check": {
+        "mode": "state",
+        "sql": "SELECT COUNT(*) AS n FROM pragma_index_list('bom') il WHERE il.\"unique\" = 0 AND (SELECT group_concat(name, ',') FROM (SELECT name FROM pragma_index_info(il.name) ORDER BY seqno)) = 'child_code,parent_code'",
+        "expect": [[1]]
+      },
+      "answerSql": "CREATE INDEX IF NOT EXISTS idx_bom_child_parent ON bom(child_code, parent_code)",
+      "hint": "这次的等值条件在 child_code（子件），排序在 parent_code（父件）；索引第一列要对准等值条件，顺序反了帮不上忙。",
+      "explanation": "建好后计划应显示 SEARCH bom USING INDEX 你建的索引名，并把 child_code=? 用作索引查找，ORDER BY parent_code 也不再需要临时 B-tree。关键道理是索引有方向：(parent_code, child_code) 适合「给成品查子件」，却帮不了「给子件反查成品」——左前缀对不上，优化器只能全表扫。实施现场评估断供、替代料、工程变更影响时全是这种反查，BOM 表大起来后这个方向的索引就是刚需；但建之前先确认反查是高频操作，低频报表不值得为它长期付写入成本。",
+      "term_ids": ["sql_index", "bom"],
+      "doc": {
+        "id": "db-i3",
+        "path": "/content/labs/db-i3.md",
+        "title": "子件断供反查：哪些成品用到这块铝板 · 题目文档"
+      }
+    },
+    {
+      "id": "db-i4",
+      "title": "保养到期清单：运行设备里谁最久没保养",
+      "difficulty": "进阶",
+      "minutes": 8,
+      "scene": "设备科每月排预防保养计划：只看还在运行的设备，按上次保养日期从早到晚排，最久没保养的排最前面先安排。equipment.status 只有运行/维修中/停用三种取值——有人提议「给 status 单独建个索引」，你要用执行计划判断这话对不对、该怎么建才真有用。",
+      "goal": "先执行题面里的 EXPLAIN QUERY PLAN，观察 equipment 的扫描与排序方式；创建 (status, last_maint_date) 复合索引（索引名自取，校验只看表和列顺序）后，再运行同一条 EXPLAIN，确认计划使用该索引且不再临时排序，最后提交校验。",
+      "starterSql": "EXPLAIN QUERY PLAN\nSELECT eq_code, last_maint_date\nFROM equipment\nWHERE status = '运行'\nORDER BY last_maint_date",
+      "check": {
+        "mode": "state",
+        "sql": "SELECT COUNT(*) AS n FROM pragma_index_list('equipment') il WHERE il.\"unique\" = 0 AND (SELECT group_concat(name, ',') FROM (SELECT name FROM pragma_index_info(il.name) ORDER BY seqno)) = 'status,last_maint_date'",
+        "expect": [[1]]
+      },
+      "answerSql": "CREATE INDEX IF NOT EXISTS idx_eq_status_maint ON equipment(status, last_maint_date)",
+      "hint": "status 只有三种取值，单独建索引筛不掉多少行；把它和排序列 last_maint_date 复合，筛选和排序才能一起走索引。",
+      "explanation": "建好后计划应显示 SEARCH equipment USING INDEX 你建的索引名，ORDER BY last_maint_date 不再需要临时 B-tree。道理是区分度：status 只有运行/维修中/停用三种值，单列索引筛完还剩大半张表，价值很低；但和日期复合后，同一状态内按日期有序存放，筛选+排序一次到位。现场别见列就建索引——低区分度列（状态、班次、产线）单独建多半是浪费，要和时间/编号等高区分度列复合，并结合查询频率与写入成本评估。",
+      "term_ids": ["sql_index", "slow_query"],
+      "doc": {
+        "id": "db-i4",
+        "path": "/content/labs/db-i4.md",
+        "title": "保养到期清单：运行设备里谁最久没保养 · 题目文档"
       }
     }
   ]
