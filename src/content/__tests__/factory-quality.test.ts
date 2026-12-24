@@ -105,3 +105,36 @@ describe("厂型内容结构校验", () => {
     }
   })
 })
+
+describe("内容红线：厂型决策题选项长度不泄题", () => {
+  // 2026-12-20 松本留言「三短一长选最长」；章节抉择题（12-21）、Ops 32 题
+  // （12-23）已整改并加守卫，厂型 33 题整改前 33/33（100%）唯一最长、
+  // 平均长 3.06 倍，2026-12-24 整改后 3/33（9%）、平均 1.04 倍。
+  // 本测试锁住不复发：干扰项必须是现场真有人会提的做法、与正确项等长。
+  const choiceQuestions = banks.flatMap((b) => b.quiz.questions)
+
+  it("正确答案不是系统性最长项（唯一最长占比 ≤ 45%）", () => {
+    let longest = 0
+    for (const q of choiceQuestions) {
+      const lens = q.options.map((o) => o.text.length)
+      const ai = q.options.findIndex((o) => o.id === q.answer)
+      if (lens[ai] === Math.max(...lens) && lens.filter((l) => l === lens[ai]).length === 1) longest++
+    }
+    expect(choiceQuestions.length).toBeGreaterThan(0)
+    expect(longest / choiceQuestions.length).toBeLessThanOrEqual(0.45)
+  })
+
+  it("每题正确项长度与干扰项同档（长度比 ≤ 1.45，平均 ≤ 1.15）", () => {
+    const ratios: number[] = []
+    for (const q of choiceQuestions) {
+      const lens = q.options.map((o) => o.text.length)
+      const ai = q.options.findIndex((o) => o.id === q.answer)
+      const others = lens.filter((_, i) => i !== ai)
+      const ratio = lens[ai] / (others.reduce((a, b) => a + b, 0) / others.length)
+      ratios.push(ratio)
+      expect(ratio, `${q.id} 正确项比干扰项长 ${ratio.toFixed(2)} 倍`).toBeLessThanOrEqual(1.45)
+    }
+    const mean = ratios.reduce((a, b) => a + b, 0) / ratios.length
+    expect(mean).toBeLessThanOrEqual(1.15)
+  })
+})
