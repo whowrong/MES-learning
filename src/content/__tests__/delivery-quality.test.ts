@@ -152,3 +152,33 @@ describe("交付闭环内容结构", () => {
     }
   })
 })
+
+describe("交付判分题选项长度不泄题", () => {
+  // 2026-12-25 每日检查：单选 13/14（93%）正确项唯一最长、平均长度比 1.48，
+  // 与 2026-12-20 松本留言的「三短一长选最长」同病。22 题选项等长重写后
+  // 唯一最长 29%、平均比 1.02；本测试锁住不复发（判断题选项固定文案，不计）。
+  const scored = mod.questions.filter((q) => q.type !== "judge")
+  const singles = mod.questions.filter((q) => q.type === "single")
+
+  it("单选正确项不是系统性最长项（唯一最长占比 ≤ 45%）", () => {
+    let longest = 0
+    for (const q of singles) {
+      const lens = q.options.map((o) => o.text.length)
+      const ai = q.options.findIndex((o) => o.id === q.answer)
+      if (lens[ai] === Math.max(...lens) && lens.filter((l) => l === lens[ai]).length === 1) longest++
+    }
+    expect(singles.length).toBeGreaterThan(0)
+    expect(longest / singles.length).toBeLessThanOrEqual(0.45)
+  })
+
+  it("每题选项长度同档（长度比 ≤ 1.45，平均 ≤ 1.15）", () => {
+    const ratios = scored.map((q) => {
+      const lens = q.options.map((o) => o.text.length)
+      return Math.max(...lens) / Math.min(...lens)
+    })
+    for (const [i, r] of ratios.entries()) {
+      expect(r, `题 ${scored[i].id} 选项长度比 ${r.toFixed(2)}`).toBeLessThanOrEqual(1.45)
+    }
+    expect(ratios.reduce((a, b) => a + b, 0) / ratios.length).toBeLessThanOrEqual(1.15)
+  })
+})

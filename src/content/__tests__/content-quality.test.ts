@@ -19,6 +19,7 @@ const levelModules = import.meta.glob("../../../public/content/levels/ch*.json",
 interface AnyStage {
   id: string
   type: string
+  perRound?: number
   intro?: string
   concepts?: string[]
   quotes?: Array<{ id: string; text: string; answer: string; term_ids: string[]; feedback: Record<string, string> }>
@@ -148,5 +149,20 @@ describe("内容红线：场景抉择选项长度不泄题", () => {
     }
     const mean = ratios.reduce((a, b) => a + b, 0) / ratios.length
     expect(mean).toBeLessThanOrEqual(1.15)
+  })
+})
+
+describe("ch5 连连看题库够鉴定避开原话", () => {
+  // 2026-12-25 每日检查：第5章连连看池原 16 句、每局抽 12、真假鉴定抽 6，
+  // 未见句只有 4 句，鉴定必然回填 2 句刚做过的原话（松本 2026-12-20 留言
+  // 正是嫌鉴定重复连连看）。补 4 句到 20 后未见 8 句够抽；锁住池子不缩水。
+  // 注：ch7 池 14 句同样不够（未见 2 句），待后续批次补齐后再扩到全章。
+  it("ch5 match 池 ≥ 每局连连看 + 鉴定题量", () => {
+    const ch5 = levels.find(({ level }) => level.chapter === 5)?.level
+    const match = ch5?.stages.find((st) => st.type === "match")
+    const judge = ch5?.stages.find((st) => st.type === "judge")
+    expect(match?.quotes?.length ?? 0).toBeGreaterThanOrEqual(
+      (match?.perRound ?? 12) + (judge?.perRound ?? 6),
+    )
   })
 })

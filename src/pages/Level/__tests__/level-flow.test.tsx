@@ -512,7 +512,7 @@ describe("第五章内容加载", () => {
     expect(latest.level?.title).toBe("质量与库存")
     expect(latest.phase).toBe("story")
     expect(latest.level?.stages.map((stage) => stage.type)).toEqual(["match", "judge", "quiz", "fill", "sort"])
-    expect(latest.level?.stages.find((stage) => stage.type === "match")?.quotes.length).toBe(16)
+    expect(latest.level?.stages.find((stage) => stage.type === "match")?.quotes.length).toBe(20)
     expect(latest.level?.stages.find((stage) => stage.type === "sort")?.steps.length).toBe(7)
   })
 
