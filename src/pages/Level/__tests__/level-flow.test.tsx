@@ -547,7 +547,7 @@ describe("第七章内容加载", () => {
     expect(latest.level?.title).toBe("写接口搞二次开发")
     expect(latest.phase).toBe("story")
     expect(latest.level?.stages.map((stage) => stage.type)).toEqual(["match", "judge", "quiz", "fill", "sort"])
-    expect(latest.level?.stages.find((stage) => stage.type === "match")?.quotes.length).toBe(14)
+    expect(latest.level?.stages.find((stage) => stage.type === "match")?.quotes.length).toBe(20)
     expect(latest.level?.stages.find((stage) => stage.type === "quiz")?.questions.length).toBe(12)
     expect(latest.level?.stages.find((stage) => stage.type === "fill")?.questions.length).toBe(8)
     expect(latest.level?.stages.find((stage) => stage.type === "sort")?.steps.length).toBe(7)

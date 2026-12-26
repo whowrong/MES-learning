@@ -152,17 +152,20 @@ describe("内容红线：场景抉择选项长度不泄题", () => {
   })
 })
 
-describe("ch5 连连看题库够鉴定避开原话", () => {
+describe("各章连连看题库够鉴定避开原话", () => {
   // 2026-12-25 每日检查：第5章连连看池原 16 句、每局抽 12、真假鉴定抽 6，
   // 未见句只有 4 句，鉴定必然回填 2 句刚做过的原话（松本 2026-12-20 留言
-  // 正是嫌鉴定重复连连看）。补 4 句到 20 后未见 8 句够抽；锁住池子不缩水。
-  // 注：ch7 池 14 句同样不够（未见 2 句），待后续批次补齐后再扩到全章。
-  it("ch5 match 池 ≥ 每局连连看 + 鉴定题量", () => {
-    const ch5 = levels.find(({ level }) => level.chapter === 5)?.level
-    const match = ch5?.stages.find((st) => st.type === "match")
-    const judge = ch5?.stages.find((st) => st.type === "judge")
-    expect(match?.quotes?.length ?? 0).toBeGreaterThanOrEqual(
-      (match?.perRound ?? 12) + (judge?.perRound ?? 6),
-    )
-  })
+  // 正是嫌鉴定重复连连看）。补 4 句到 20 后未见 8 句够抽。
+  // 2026-12-26：第7章池原 14 句（未见 2 句，实测鉴定 6 题撞 4 题原话），
+  // 补 6 句到 20；守卫扩到全章，锁住每章池子不缩水。
+  for (const { level } of levels) {
+    const match = level.stages.find((st) => st.type === "match")
+    const judge = level.stages.find((st) => st.type === "judge")
+    if (!match || !judge) continue
+    it(`ch${level.chapter} match 池 ≥ 每局连连看 + 鉴定题量`, () => {
+      expect(match.quotes?.length ?? 0).toBeGreaterThanOrEqual(
+        (match.perRound ?? 12) + (judge.perRound ?? 6),
+      )
+    })
+  }
 })
