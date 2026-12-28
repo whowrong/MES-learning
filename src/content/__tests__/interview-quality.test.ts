@@ -75,3 +75,35 @@ describe("面试题库结构校验", () => {
     }
   })
 })
+
+describe("面试题选项长度不泄题（intern + campus）", () => {
+  // 2026-12-20 松本留言「三短一长选最长」；章节/Ops/厂型/交付已整改并加守卫。
+  // 面试 intern+campus 单选整改前正确项唯一最长 19/22（86%），
+  // 2026-12-28 选项等长重写后 6/22（27%）、平均长度比 1.02。
+  // 其余档（exp/social）尚未整改，暂不纳入；整改后把 tier 加进下面清单即可。
+  const scoped = banks.filter((b) => b.tier === "intern" || b.tier === "campus")
+  const withOptions = scoped.flatMap((b) => b.questions.filter((q) => q.options?.length))
+  const singles = withOptions.filter((q) => q.type === "single")
+
+  it("单选正确项不是系统性最长项（唯一最长占比 ≤ 45%）", () => {
+    let longest = 0
+    for (const q of singles) {
+      const lens = q.options.map((o) => o.text.length)
+      const ai = q.options.findIndex((o) => o.id === q.answer)
+      if (lens[ai] === Math.max(...lens) && lens.filter((l) => l === lens[ai]).length === 1) longest++
+    }
+    expect(singles.length).toBeGreaterThan(0)
+    expect(longest / singles.length).toBeLessThanOrEqual(0.45)
+  })
+
+  it("每题选项长度同档（长度比 ≤ 1.45，平均 ≤ 1.15）", () => {
+    const ratios = withOptions.map((q) => {
+      const lens = q.options.map((o) => o.text.length)
+      return Math.max(...lens) / Math.min(...lens)
+    })
+    for (const [i, r] of ratios.entries()) {
+      expect(r, `题 ${withOptions[i].id} 选项长度比 ${r.toFixed(2)}`).toBeLessThanOrEqual(1.45)
+    }
+    expect(ratios.reduce((a, b) => a + b, 0) / ratios.length).toBeLessThanOrEqual(1.15)
+  })
+})
