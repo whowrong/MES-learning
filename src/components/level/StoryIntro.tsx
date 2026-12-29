@@ -94,7 +94,7 @@ export function StoryIntro({ level, terms, storyIdx, storyTotal, onNext, onOpenT
                     <button
                       type="button"
                       onClick={() => onOpenTerm(id)}
-                      className="rounded-sm text-left text-sm font-semibold text-primary underline decoration-primary/40 underline-offset-4 hover:decoration-primary focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
+                      className="-my-2 inline-flex min-h-[44px] items-center rounded-sm py-2 text-left text-sm font-semibold text-primary underline decoration-primary/40 underline-offset-4 hover:decoration-primary focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
                     >
                       {term.term}
                     </button>

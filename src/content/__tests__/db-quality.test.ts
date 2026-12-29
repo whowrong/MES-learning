@@ -90,6 +90,8 @@ describe("数据库实操营内容红线", () => {
     for (const task of bank.tasks) {
       expect(task.check.sql, `${task.id} 校验不得按索引名判定`).not.toMatch(/name\s*=\s*'idx_/)
       expect(task.check.sql, `${task.id} 校验应按列顺序核实`).toContain(want[task.id])
+      // 重做/换名再建同列索引时 COUNT 会是 2，校验须按「至少一个」判，不能要求恰好一个
+      expect(task.check.sql, `${task.id} 校验须容忍同列重复索引`).toContain("COUNT(*) >= 1")
       expect(task.goal, `${task.id} 题面应说明索引名自取`).toContain("索引名自取")
     }
   })

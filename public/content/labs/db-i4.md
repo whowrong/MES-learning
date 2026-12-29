@@ -37,7 +37,7 @@
 
 ## 6. 验收标准（可机器判定）
 
-可机器判定条件：`equipment` 上存在一个非唯一索引，列顺序恰为 `(status, last_maint_date)`（索引名自取，站内校验按表与列顺序核实，不认死某个名字）。 站内校验 SQL（返回 `n = 1`）：`SELECT COUNT(*) AS n FROM pragma_index_list('equipment') il WHERE il."unique" = 0 AND (SELECT group_concat(name, ',') FROM (SELECT name FROM pragma_index_info(il.name) ORDER BY seqno)) = 'status,last_maint_date'`。同时人工比较建索引前后的 EXPLAIN 输出；题库判分只核实索引存在，不把估算耗时当作验收结果。
+可机器判定条件：`equipment` 上存在一个非唯一索引，列顺序恰为 `(status, last_maint_date)`（索引名自取，站内校验按表与列顺序核实，不认死某个名字）。 站内校验 SQL（返回 `n = 1`）：`SELECT CASE WHEN COUNT(*) >= 1 THEN 1 ELSE 0 END AS n FROM pragma_index_list('equipment') il WHERE il."unique" = 0 AND (SELECT group_concat(name, ',') FROM (SELECT name FROM pragma_index_info(il.name) ORDER BY seqno)) = 'status,last_maint_date'`。同时人工比较建索引前后的 EXPLAIN 输出；题库判分只核实索引存在，不把估算耗时当作验收结果。
 
 ## 7. 常见错误与排查提示
 
