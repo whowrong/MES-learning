@@ -76,13 +76,13 @@ describe("面试题库结构校验", () => {
   })
 })
 
-describe("面试题选项长度不泄题（intern + campus + exp1 + social）", () => {
+describe("面试题选项长度不泄题（六档全覆盖）", () => {
   // 2026-12-20 松本留言「三短一长选最长」；章节/Ops/厂型/交付已整改并加守卫。
   // 面试 intern+campus 单选整改前正确项唯一最长 19/22（86%），
   // 2026-12-28 选项等长重写后 6/22（27%）、平均长度比 1.02。
   // 2026-12-29 exp1+social 19题等长重写：单选唯一最长 exp1 8/8→2/8、social 7/7→0/7，平均长度比 3.71/3.37→1.16/1.18。
-  // 其余档（exp2/exp3）尚未整改，暂不纳入；整改后把 tier 加进下面清单即可。
-  const scoped = banks.filter((b) => ["intern", "campus", "exp1", "social"].includes(b.tier))
+  // 2026-12-30 exp2+exp3 12题等长重写：单选唯一最长 exp2 5/5→2/5、exp3 5/5→2/5，平均长度比→1.14/1.17；守卫扩至六档，剩余 career-prep。
+  const scoped = banks.filter((b) => ["intern", "campus", "exp1", "social", "exp2", "exp3"].includes(b.tier))
   const withOptions = scoped.flatMap((b) => b.questions.filter((q) => q.options?.length))
   const singles = withOptions.filter((q) => q.type === "single")
 

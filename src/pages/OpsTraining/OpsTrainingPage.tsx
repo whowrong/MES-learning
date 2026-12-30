@@ -47,7 +47,7 @@ export function OpsTrainingPage(p: ReturnType<typeof useOpsTraining>) {
             <button
               type="button"
               onClick={p.openServerMode}
-              className="ml-auto flex items-center gap-1 rounded-lg border border-border bg-card px-2.5 py-1 text-[11px] font-semibold text-muted-foreground transition-colors hover:border-primary hover:text-primary focus-visible:shadow-[var(--focus-ring)]"
+              className="ml-auto -my-2 flex min-h-[44px] items-center gap-1 rounded-lg border border-border bg-card px-2.5 py-2 text-[11px] font-semibold text-muted-foreground transition-colors hover:border-primary hover:text-primary focus-visible:shadow-[var(--focus-ring)]"
             >
               <Cable className="h-3.5 w-3.5" />
               真实服务器
@@ -56,7 +56,7 @@ export function OpsTrainingPage(p: ReturnType<typeof useOpsTraining>) {
           <button
             type="button"
             onClick={p.goHome}
-            className={p.phase === "server" ? "ml-auto text-xs text-muted-foreground underline-offset-2 hover:underline focus-visible:shadow-[var(--focus-ring)]" : "text-xs text-muted-foreground underline-offset-2 hover:underline focus-visible:shadow-[var(--focus-ring)]"}
+            className={p.phase === "server" ? "ml-auto -my-2 inline-flex min-h-[44px] items-center px-1 text-xs text-muted-foreground underline-offset-2 hover:underline focus-visible:shadow-[var(--focus-ring)]" : "-my-2 inline-flex min-h-[44px] items-center px-1 text-xs text-muted-foreground underline-offset-2 hover:underline focus-visible:shadow-[var(--focus-ring)]"}
           >
             回首页
           </button>
