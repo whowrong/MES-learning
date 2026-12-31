@@ -114,3 +114,33 @@ describe("实习准备营内容红线", () => {
     }
   })
 })
+
+describe("实习准备营选项长度不泄题", () => {
+  // 2026-12-31 career-prep 43题等长重写（判断题除外）：单选正确项唯一最长
+  // base/direction1/direction4/job-sprint 由 8/11/8/10 降至各 1，平均长度比 1.07-1.18。
+  // 至此章节/Ops/厂型/交付/面试六档/career-prep 全部清完三短一长。
+  const withOptions = tracks().flatMap((t) => t.questions.filter((q) => q.type !== "judge"))
+  const singles = withOptions.filter((q) => q.type === "single")
+
+  it("单选正确项不是系统性最长项（唯一最长占比 ≤ 45%）", () => {
+    let longest = 0
+    for (const q of singles) {
+      const lens = q.options.map((o) => o.text.length)
+      const ai = q.options.findIndex((o) => o.id === q.answer)
+      if (lens[ai] === Math.max(...lens) && lens.filter((l) => l === lens[ai]).length === 1) longest++
+    }
+    expect(singles.length).toBeGreaterThan(0)
+    expect(longest / singles.length).toBeLessThanOrEqual(0.45)
+  })
+
+  it("每题选项长度同档（长度比 ≤ 1.45，平均 ≤ 1.15）", () => {
+    const ratios = withOptions.map((q) => {
+      const lens = q.options.map((o) => o.text.length)
+      return Math.max(...lens) / Math.min(...lens)
+    })
+    for (const [i, r] of ratios.entries()) {
+      expect(r, `题 ${withOptions[i].id} 选项长度比 ${r.toFixed(2)}`).toBeLessThanOrEqual(1.45)
+    }
+    expect(ratios.reduce((a, b) => a + b, 0) / ratios.length).toBeLessThanOrEqual(1.15)
+  })
+})

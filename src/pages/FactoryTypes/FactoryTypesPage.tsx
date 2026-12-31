@@ -42,7 +42,7 @@ export function FactoryTypesPage(p: ReturnType<typeof useFactoryTypes>) {
           <button
             type="button"
             onClick={p.goHome}
-            className="ml-auto text-xs text-muted-foreground underline-offset-2 hover:underline focus-visible:shadow-[var(--focus-ring)]"
+            className="ml-auto -my-2 inline-flex min-h-[44px] items-center px-1 text-xs text-muted-foreground underline-offset-2 hover:underline focus-visible:shadow-[var(--focus-ring)]"
           >
             回首页
           </button>

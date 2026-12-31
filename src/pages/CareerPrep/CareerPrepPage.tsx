@@ -44,7 +44,7 @@ export function CareerPrepPage(p: ReturnType<typeof useCareerPrep>) {
           <button
             type="button"
             onClick={p.backToSelect}
-            className="ml-auto text-xs text-muted-foreground underline-offset-2 hover:underline focus-visible:shadow-[var(--focus-ring)]"
+            className="ml-auto -my-2 inline-flex min-h-[44px] items-center px-1 text-xs text-muted-foreground underline-offset-2 hover:underline focus-visible:shadow-[var(--focus-ring)]"
           >
             {p.phase === "select" ? "回首页" : "赛道列表"}
           </button>
