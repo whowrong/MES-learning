@@ -150,6 +150,34 @@ describe("内容红线：场景抉择选项长度不泄题", () => {
     const mean = ratios.reduce((a, b) => a + b, 0) / ratios.length
     expect(mean).toBeLessThanOrEqual(1.15)
   })
+
+  // 2027-01-01 每日检查实玩第5章发现反向偏差：正确项反而最短
+  // （ch5 z5 正确项 14 字、干扰项 27-30 字），靠「选最短」也能蒙。
+  // 全站扫描共 9 题（ch1 z6、ch5 z1/z3/z4/z5、ch7 q1/q2/q4/q5）已等长重写，
+  // 整改后单题长度比最低 0.85、唯一最短 8/70。本测试锁住反向不复发。
+  it("正确答案不是系统性最短项（唯一最短占比 ≤ 45%）", () => {
+    let shortest = 0
+    for (const { q } of quizQuestions) {
+      const lens = q.options.map((o) => o.text.length)
+      const ai = q.options.findIndex((o) => o.id === q.answer)
+      if (lens[ai] === Math.min(...lens) && lens.filter((l) => l === lens[ai]).length === 1) shortest++
+    }
+    expect(shortest / quizQuestions.length).toBeLessThanOrEqual(0.45)
+  })
+
+  it("每题正确项不明显短于干扰项（长度比 ≥ 0.69，平均 ≥ 0.90）", () => {
+    const ratios: number[] = []
+    for (const { chapter, q } of quizQuestions) {
+      const lens = q.options.map((o) => o.text.length)
+      const ai = q.options.findIndex((o) => o.id === q.answer)
+      const others = lens.filter((_, i) => i !== ai)
+      const ratio = lens[ai] / (others.reduce((a, b) => a + b, 0) / others.length)
+      ratios.push(ratio)
+      expect(ratio, `ch${chapter} ${q.id} 正确项只有干扰项 ${ratio.toFixed(2)} 倍长`).toBeGreaterThanOrEqual(0.69)
+    }
+    const mean = ratios.reduce((a, b) => a + b, 0) / ratios.length
+    expect(mean).toBeGreaterThanOrEqual(0.9)
+  })
 })
 
 describe("各章连连看题库够鉴定避开原话", () => {
