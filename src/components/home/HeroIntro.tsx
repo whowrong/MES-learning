@@ -28,7 +28,7 @@ export function HeroIntro({ loading, streak, onContinue, onDebug }: HeroIntroPro
             type="button"
             onClick={onDebug}
             title="打开诊断面板"
-            className="rounded px-1 text-muted-foreground underline decoration-dotted underline-offset-4 transition-colors hover:text-primary focus-visible:shadow-[var(--focus-ring)]"
+            className="-my-2 inline-flex min-h-[44px] items-center rounded px-2 text-muted-foreground underline decoration-dotted underline-offset-4 transition-colors hover:text-primary focus-visible:shadow-[var(--focus-ring)]"
           >
             v{BUILD_VERSION}
           </button>

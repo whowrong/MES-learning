@@ -35,7 +35,7 @@ export function LevelHeader({ chapterTitle, scene, phase, stages, onGoHome }: Le
           variant="ghost"
           size="sm"
           onClick={onGoHome}
-          className="shrink-0 rounded-full focus-visible:shadow-[var(--focus-ring)]"
+          className="min-h-[44px] shrink-0 rounded-full focus-visible:shadow-[var(--focus-ring)]"
         >
           <Home className="mr-1 h-4 w-4" />
           章节地图

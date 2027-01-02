@@ -63,7 +63,7 @@ export function StoryIntro({ level, terms, storyIdx, storyTotal, onNext, onOpenT
               variant="ghost"
               size="sm"
               onClick={onBack}
-              className="-ml-2 shrink-0 rounded-full focus-visible:shadow-[var(--focus-ring)]"
+              className="-ml-2 min-h-[44px] shrink-0 rounded-full focus-visible:shadow-[var(--focus-ring)]"
             >
               <ArrowLeft className="mr-1 h-4 w-4" />
               返回

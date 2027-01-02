@@ -12,7 +12,7 @@ export function GlossaryPage(p: ReturnType<typeof useGlossary>) {
     <div className="min-h-screen bg-gradient-to-br from-background via-secondary/40 to-card">
       <header className="sticky top-0 z-50 border-b border-border bg-background/80 backdrop-blur">
         <div className="mx-auto flex max-w-6xl items-center gap-2 px-4 py-3 sm:gap-4 sm:px-6">
-          <Button variant="ghost" size="sm" onClick={p.goHome} className="shrink-0 rounded-full focus-visible:shadow-[var(--focus-ring)]">
+          <Button variant="ghost" size="sm" onClick={p.goHome} className="min-h-[44px] shrink-0 rounded-full focus-visible:shadow-[var(--focus-ring)]">
             <ArrowLeft className="mr-1 h-4 w-4" />
             <span className="hidden sm:inline">章节地图</span>
           </Button>
@@ -145,7 +145,7 @@ export function GlossaryPage(p: ReturnType<typeof useGlossary>) {
                     type="button"
                     onClick={() => p.setSearchQuery("")}
                     aria-label="清空搜索"
-                    className="absolute right-2 top-1/2 flex h-9 w-9 -translate-y-1/2 items-center justify-center rounded-full text-muted-foreground transition-colors hover:bg-secondary hover:text-foreground focus-visible:shadow-[var(--focus-ring)]"
+                    className="absolute right-1 top-1/2 flex h-11 w-11 -translate-y-1/2 items-center justify-center rounded-full text-muted-foreground transition-colors hover:bg-secondary hover:text-foreground focus-visible:shadow-[var(--focus-ring)]"
                   >
                     <X className="h-4 w-4" />
                   </button>

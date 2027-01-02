@@ -275,7 +275,7 @@ export function MesAuthTrigger() {
       size="sm"
       aria-label={context.valid ? "打开账户面板" : "打开登录面板"}
       onClick={() => context.setOpen(true)}
-      className="shrink-0 border-primary/40 bg-primary/5 text-primary hover:bg-primary/10 focus-visible:shadow-[var(--focus-ring)]"
+      className="min-h-[44px] shrink-0 border-primary/40 bg-primary/5 text-primary hover:bg-primary/10 focus-visible:shadow-[var(--focus-ring)]"
     >
       {context.valid ? <UserRound aria-hidden="true" className="h-4 w-4 sm:mr-2" /> : <LogIn aria-hidden="true" className="h-4 w-4 sm:mr-2" />}
       <span className="hidden sm:inline">{context.valid ? "账户" : "登录"}</span>
